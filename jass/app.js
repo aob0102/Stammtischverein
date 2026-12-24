@@ -130,7 +130,7 @@ const JassApp = (() => {
     $('rang').innerHTML = `<div class="liga"><div class="ligakopf"><h3>${titel}</h3>${spitze}<small>${istLiga && laufend ? 'Zwischenstand' : 'Stand'} nach ${spiele.length} ${spiele.length === 1 ? 'Spiel' : 'Spielen'}</small></div>` +
       `<table><thead><tr><th>Pl.</th><th>Name</th>${spalten.map(s => `<th${s.key === aktiv ? ` aria-sort="${s.klein ? 'ascending' : 'descending'}"` : ''}><button type="button" data-sort="${s.key}" aria-label="Nach ${s.lang} sortieren">${s.k}</button></th>`).join('')}</tr></thead><tbody>${reihen.map(zeile).join('')}</tbody></table></div>` +
       (nach ? `<p class="sortiert">Sortiert nach ${nach.lang}.${istLiga ? ' Für Preise und Abstieg zählt die Siegquote.' : ''} <button type="button" class="still" data-sort="quote">Zurück zur ${istLiga ? 'Liga' : 'Siegquote'}</button></p>` : '') +
-      (ansicht === 'punkte' ? `<p class="klein">${team ? 'Gezählt werden die Punkte deines Teams. Für den Durchschnitt werden Spiele auf 500 auf 1000 hochgerechnet.' : 'Nur von hinten, weniger ist besser. Beim Sackjass gibt es keine Punkte.'}</p>` : '');
+      (ansicht === 'punkte' ? `<p class="klein">${team ? 'Gezählt werden die Punkte deines Teams. Gesamt zeigt die Punkte wie eingetragen. Für Differenz und Durchschnitt werden Spiele auf 500 auf 1000 hochgerechnet.' : 'Nur von hinten, weniger ist besser. Beim Sackjass gibt es keine Punkte.'}</p>` : '');
   }
 
   function zeigeAuswertung() {

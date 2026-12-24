@@ -33,9 +33,9 @@ const Jass = (() => {
         const z = m.get(n) || { name: n, spiele: 0, siege: 0, serie: 0, beste: 0, letzter: 0, diff: 0, punkte: 0, gerechnet: 0, mitPunkten: 0, form: [] };
         z.spiele++;
         if (letzte.includes(n)) z.letzter++;
-        if (istTeam(s)) for (const t of s.teams) z.diff += t.leute.includes(n) ? t.punkte : -t.punkte;
+        if (istTeam(s)) for (const t of s.teams) z.diff += (t.leute.includes(n) ? t.punkte : -t.punkte) * 1000 / s.ziel;
         const p = punkteVon(s, n);
-        // Für den Schnitt zählt jedes Spiel gleich: ein Spiel auf 500 wird auf 1000 hochgerechnet.
+        // Für Differenz und Schnitt zählt jedes Spiel gleich: ein Spiel auf 500 wird auf 1000 hochgerechnet. punkte bleibt wie eingetragen.
         if (p !== null) { z.punkte += p; z.gerechnet += p * (istTeam(s) ? 1000 : art(s.art).strafe) / s.ziel; z.mitPunkten++; }
         z.form = [...z.form, gew.includes(n)].slice(-5);
         if (gew.includes(n)) { z.siege++; z.serie++; z.beste = Math.max(z.beste, z.serie); } else z.serie = 0;
