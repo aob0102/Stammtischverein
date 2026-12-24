@@ -6,7 +6,7 @@ const JassApp = (() => {
   const heute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
   const schoen = d => d.split('-').reverse().join('.');
   const leer = a => ({ art: a, slots: Array((Jass.art(a).teams || 0) * (Jass.art(a).groesse || 0)).fill(null), punkte: Array(Jass.art(a).teams || 0).fill(''), folge: [], strafe: [], sieger: null, datum: heute(), ziel: String(Jass.art(a).strafe || 1000), id: null });
-  let db = { leute: [], spiele: [] }, form = leer('kreuz4'), jahr = heute().slice(0, 4), wertung = 'team', ansicht = 'bilanz', wer = '', zurueck = null, uhr;
+  let db = { leute: [], spiele: [] }, form = leer('kreuz4'), jahr = heute().slice(0, 4), wertung = 'team', ansicht = 'bilanz', sortierung = '', wer = '', zurueck = null, uhr;
 
   const speicher = () => window.JassSpeicher;
   const neueId = () => crypto.randomUUID();
@@ -97,25 +97,40 @@ const JassApp = (() => {
     const reihen = Jass.liga(spiele), laufend = jahr >= heute().slice(0, 4), meister = reihen.filter(z => z.platz === 1);
     const titel = istLiga ? `Jassliga ${jahr}` : `${team ? 'Kreuzjass' : 'Einzelspiele'} ${jahr === 'alle' ? 'aller Jahre' : jahr}`;
     const spitze = meister.length ? `<p><b>${meister.map(z => esc(z.name)).join(', ')}</b> ${istLiga && !laufend ? 'ist Jahresmeister' : meister.length > 1 ? 'führen' : 'führt'}</p>` : '';
-    const abk = (k, l) => `<abbr title="${l}">${k}</abbr>`, zahl = x => x === null ? '–' : x.toLocaleString('de-AT', { maximumFractionDigits: team ? 0 : 1 });
+    const zahl = x => x === null ? '–' : x.toLocaleString('de-AT', { maximumFractionDigits: team ? 0 : 1 });
     const mitVz = x => (x > 0 ? '+' : x < 0 ? '−' : '') + zahl(Math.abs(x));
-    // Je Spalte: Überschrift, Wert, hervorgehoben
+    // Je Spalte: Schlüssel, Überschrift, Bedeutung, Wert, Anzeige. relativ: erst ab genug Spielen vergleichbar. klein: weniger ist besser.
+    const sp = (key, k, lang, wert, text = wert, mehr = {}) => ({ key, k, lang, wert, text, ...mehr });
+    const schnitt = sp('schnitt', 'Ø Spiel', 'Durchschnitt pro Spiel', z => z.schnitt, z => zahl(z.schnitt), { relativ: 1, klein: !team });
     const spalten = ansicht === 'bilanz'
-      ? [[abk('Sp', 'Spiele'), z => z.spiele], [abk('S', 'Siege'), z => z.siege], team ? [abk('N', 'Niederlagen'), z => z.spiele - z.siege] : ['Letzter', z => z.letzter], ['Quote', z => proz(z.quote), 1]]
-      : team ? [['Gesamt', z => zahl(z.punkte)], [abk('Diff.', 'Punktedifferenz'), z => mitVz(z.diff)], [abk('Ø Spiel', 'Durchschnitt pro Spiel'), z => zahl(z.schnitt), 1]]
-        : [[abk('Sp', 'Spiele von hinten'), z => z.mitPunkten], ['Gesamt', z => z.mitPunkten ? zahl(z.punkte) : '–'], [abk('Ø Spiel', 'Durchschnitt pro Spiel'), z => zahl(z.schnitt), 1]];
+      ? [sp('spiele', 'Sp', 'Spiele', z => z.spiele), sp('siege', 'S', 'Siege', z => z.siege), team ? sp('nieder', 'N', 'Niederlagen', z => z.spiele - z.siege) : sp('letzter', 'Letzter', 'Letzter Platz', z => z.letzter), sp('quote', 'Quote', 'Siegquote', z => z.quote, z => proz(z.quote), { relativ: 1 })]
+      : team ? [sp('gesamt', 'Gesamt', 'Punkte gesamt', z => z.punkte, z => zahl(z.punkte)), sp('diff', 'Diff.', 'Punktedifferenz', z => z.diff, z => mitVz(z.diff)), schnitt]
+        : [sp('mit', 'Sp', 'Spiele von hinten', z => z.mitPunkten), sp('gesamt', 'Gesamt', 'Strafpunkte gesamt', z => z.mitPunkten ? z.punkte : null, z => z.mitPunkten ? zahl(z.punkte) : '–'), schnitt];
+    // Ohne gewählte Spalte gilt die Ligareihung nach Siegquote. Nur dort gibt es Zonen.
+    const nach = spalten.find(s => s.key === sortierung && s.key !== 'quote');
+    if (nach) {
+      const v = nach.wert, unten = z => v(z) === null || (nach.relativ && !z.zaehlt);
+      reihen.sort((a, b) => unten(a) - unten(b) || (nach.klein ? v(a) - v(b) : v(b) - v(a)) || a.name.localeCompare(b.name, 'de'));
+      let platz = 0;
+      reihen.forEach((z, n) => {
+        if (!n || v(z) !== v(reihen[n - 1])) platz = n + 1;
+        z.rang = unten(z) ? null : platz;
+      });
+    }
+    const zonen = istLiga && !nach, aktiv = nach ? nach.key : 'quote';
     let zone = '';
     const zeile = z => {
-      const kopf = z.zone !== zone && (istLiga || z.zone === 'offen') ? `<tr class="zone ${z.zone}"><th colspan="${spalten.length + 2}" scope="rowgroup"><span>${ZONEN[z.zone][0]}</span><em>${ZONEN[z.zone][1]}</em></th></tr>` : '';
+      const kopf = !nach && z.zone !== zone && (zonen || z.zone === 'offen') ? `<tr class="zone ${z.zone}"><th colspan="${spalten.length + 2}" scope="rowgroup"><span>${ZONEN[z.zone][0]}</span><em>${ZONEN[z.zone][1]}</em></th></tr>` : '';
       zone = z.zone;
-      const pfeil = z.bewegung ? `<i class="${z.bewegung > 0 ? 'auf' : 'ab-'}" role="img" aria-label="${Math.abs(z.bewegung)} ${Math.abs(z.bewegung) === 1 ? 'Platz' : 'Plätze'} ${z.bewegung > 0 ? 'hinauf' : 'hinunter'}">${z.bewegung > 0 ? '▲' : '▼'}</i>` : '';
-      return kopf + `<tr class="${istLiga || z.zone === 'offen' ? z.zone : 'mitte'}"><td><b class="platznr">${z.platz || '–'}</b>${pfeil}</td>` +
-        `<td><strong>${esc(z.name)}</strong><span class="form" role="img" aria-label="Letzte Spiele: ${z.form.map(s => s ? 'Sieg' : 'Niederlage').join(', ')}">${z.form.map(s => `<i class="${s ? 's' : 'n'}">${s ? 'S' : 'N'}</i>`).join('')}</span>${istLiga && z.zahlt ? `<span class="zahlt">${z.zahlt}</span>` : ''}</td>` +
-        spalten.map(([, wert, fett]) => `<td${fett ? ' class="q"' : ''}>${wert(z)}</td>`).join('') + '</tr>';
+      const nr = nach ? z.rang : z.platz, pfeil = !nach && z.bewegung ? `<i class="${z.bewegung > 0 ? 'auf' : 'ab-'}" role="img" aria-label="${Math.abs(z.bewegung)} ${Math.abs(z.bewegung) === 1 ? 'Platz' : 'Plätze'} ${z.bewegung > 0 ? 'hinauf' : 'hinunter'}">${z.bewegung > 0 ? '▲' : '▼'}</i>` : '';
+      return kopf + `<tr class="${zonen ? z.zone : nr ? 'mitte' : 'offen'}"><td><b class="platznr">${nr || '–'}</b>${pfeil}</td>` +
+        `<td><strong>${esc(z.name)}</strong><span class="form" role="img" aria-label="Letzte Spiele: ${z.form.map(s => s ? 'Sieg' : 'Niederlage').join(', ')}">${z.form.map(s => `<i class="${s ? 's' : 'n'}">${s ? 'S' : 'N'}</i>`).join('')}</span>${zonen && z.zahlt ? `<span class="zahlt">${z.zahlt}</span>` : ''}</td>` +
+        spalten.map(s => `<td${s.key === aktiv ? ' class="q"' : ''}>${s.text(z)}</td>`).join('') + '</tr>';
     };
     $('rang').innerHTML = `<div class="liga"><div class="ligakopf"><h3>${titel}</h3>${spitze}<small>${istLiga && laufend ? 'Zwischenstand' : 'Stand'} nach ${spiele.length} ${spiele.length === 1 ? 'Spiel' : 'Spielen'}</small></div>` +
-      `<table><thead><tr><th>Pl.</th><th>Name</th>${spalten.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody>${reihen.map(zeile).join('')}</tbody></table></div>` +
-      (ansicht === 'punkte' ? `<p class="klein">${team ? 'Gezählt werden die Punkte deines Teams. Für den Durchschnitt werden Spiele auf 500 auf 1000 hochgerechnet.' : 'Nur von hinten, weniger ist besser. Beim Sackjass gibt es keine Punkte.'} Gereiht wird immer nach der Siegquote.</p>` : '');
+      `<table><thead><tr><th>Pl.</th><th>Name</th>${spalten.map(s => `<th${s.key === aktiv ? ` aria-sort="${s.klein ? 'ascending' : 'descending'}"` : ''}><button type="button" data-sort="${s.key}" aria-label="Nach ${s.lang} sortieren">${s.k}</button></th>`).join('')}</tr></thead><tbody>${reihen.map(zeile).join('')}</tbody></table></div>` +
+      (nach ? `<p class="sortiert">Sortiert nach ${nach.lang}.${istLiga ? ' Für Preise und Abstieg zählt die Siegquote.' : ''} <button type="button" class="still" data-sort="quote">Zurück zur ${istLiga ? 'Liga' : 'Siegquote'}</button></p>` : '') +
+      (ansicht === 'punkte' ? `<p class="klein">${team ? 'Gezählt werden die Punkte deines Teams. Für den Durchschnitt werden Spiele auf 500 auf 1000 hochgerechnet.' : 'Nur von hinten, weniger ist besser. Beim Sackjass gibt es keine Punkte.'}</p>` : '');
   }
 
   function zeigeAuswertung() {
@@ -162,8 +177,9 @@ const JassApp = (() => {
     else if (d.ziel) { form.ziel = d.ziel; form.sieger = null; sag(''); zeigeForm(); }
     else if (b.id === 'nochmal') { const s = letztes(); if (s.teams) form.slots = s.teams.flatMap(t => t.leute); else if (s.strafe) { form.folge = Jass.leuteVon(s).slice().sort((x, y) => x.localeCompare(y, 'de')); form.strafe = form.folge.map(() => ''); } sag(''); zeigeForm(); }
     else if (d.jahr) { jahr = d.jahr; zeigeAuswertung(); }
-    else if (d.ansicht) { ansicht = d.ansicht; zeigeAuswertung(); }
-    else if (d.wertung) { wertung = d.wertung; zeigeAuswertung(); }
+    else if (d.sort) { sortierung = d.sort; if (d.sort === 'quote') ansicht = 'bilanz'; zeigeAuswertung(); }
+    else if (d.ansicht) { ansicht = d.ansicht; sortierung = ''; zeigeAuswertung(); }
+    else if (d.wertung) { wertung = d.wertung; sortierung = ''; zeigeAuswertung(); }
     else if (d.weg) { const alt = db.spiele.find(s => s.id === d.weg); if (form.id === d.weg) { form = leer(form.art); zeigeForm(); } speicher().spielLoeschen(d.weg); toast('Spiel gelöscht', () => speicher().spielSpeichern(alt)); }
     else if (d.aendern) {
       const s = db.spiele.find(x => x.id === d.aendern); form = leer(s.art); form.id = s.id; form.datum = s.datum;
