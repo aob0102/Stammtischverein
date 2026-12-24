@@ -49,7 +49,7 @@ section{display:none}section.on{display:block}
 .sieg{color:var(--gold);font:700 18px Kalam,cursive;min-height:27px;text-align:center}
 .erst{background:#ffffff14;color:var(--chalk);width:100%}
 .erst[aria-pressed=true]{background:var(--gold);color:#241214}
-@media(max-width:560px){.tafel{border-width:9px;padding:12px 6px}.drei .teams{grid-template-columns:1fr}.drei .team{border-left:0;border-top:2px solid #f4f3ec66;padding-top:12px;grid-template-columns:1fr 1fr}.drei .team:first-child{border:0}.drei .team>b,.drei .team>.sieg,.drei .team>.erst{grid-column:1/-1}.drei .pkt{grid-column:1/-1}}
+@media(max-width:560px){.tafel{border-width:9px;padding:12px 6px}}
 .platz{list-style:none;margin:0;padding:0 10px;display:grid;gap:6px}
 .platz li{display:grid;grid-template-columns:44px 1fr;align-items:center;font:700 24px Kalam,cursive}
 .straf li{grid-template-columns:minmax(0,1fr) 96px;gap:14px}.straf .pkt{font-size:30px}.straf .slot:only-child{grid-column:1/-1}
@@ -67,7 +67,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .ziele{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}#zielbox{display:flex;align-items:center;gap:8px}
 @media(max-width:560px){#arten{display:grid;grid-template-columns:1fr 1fr}#arten button{padding-inline:4px}.leute{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.leute button{padding-inline:2px;overflow-wrap:anywhere;font-size:15px}#eintragen h2{display:none}#eintragen{padding-top:4px}}
 #eintragen.aendern h2{display:block}
-@media(max-width:560px){header img{width:60px}header .wrap{padding-block:8px}header p{font-size:14px}.drei .pkt{font-size:28px}.drei .team{padding-bottom:4px;gap:4px 8px}.drei .sieg:empty{display:none}}
+@media(max-width:560px){header img{width:60px}header .wrap{padding-block:8px}header p{font-size:14px}}
 #tor{max-width:460px}#mitglieder h3{margin-bottom:8px}#tor>div{display:grid;gap:14px}#tor>div[hidden]{display:none}#tor form{display:grid;gap:12px;margin-top:10px}#tor input{min-height:48px;border-radius:8px;border:1.5px solid var(--soft);background:var(--bg);padding:8px 12px;font-size:16px}
 .breit{width:100%;min-height:50px}#torhinweis{margin-top:14px;font-weight:600}header button{margin-left:auto;flex:0 1 auto;font-size:15px;padding-inline:10px}header a{color:inherit}[hidden]{display:none!important}
 .mit{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.mit span{flex:1 1 100%;overflow-wrap:anywhere}.mit small{display:block;color:var(--soft);font-size:14px}
@@ -139,7 +139,8 @@ footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
 <li>Von hinten: Wer am wenigsten Strafpunkte hat, gewinnt. Bei Gleichstand bekommen beide den Sieg.</li>
 <li>Beim Sackjass zählt die Reihenfolge, der Erste bekommt den Sieg.</li>
 <li>Die Rangliste geht nach Siegquote. Einen Platz gibt es ab 5 Spielen.</li>
-<li>Kreuzjass zu viert und zu sechst zählen gemeinsam.</li></ul></div></footer>
+<li>Kreuzjass zu viert und zu sechst (3 gegen 3) zählen gemeinsam.</li>
+<li>Ein Duo sind zwei, die im selben Team waren. Das zählt auch in einem Dreierteam.</li></ul></div></footer>
 <div id="toast" hidden><span></span><button type="button">Rückgängig</button></div>
 <script src="logik.js"></script>
 <script src="config.js"></script>

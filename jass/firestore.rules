@@ -47,7 +47,8 @@ service cloud.firestore {
             || (s.art == 'sack' && einzeln(s)) || (s.art == 'hinten' && einzeln(s) && s.strafe is list && s.strafe.size() == s.folge.size()));
       }
       function team(s, n) {
-        return s.teams is list && s.teams.size() == n && s.sieger is int && s.sieger >= 0 && s.sieger < n && s.ziel is int && s.ziel > 0;
+        return s.teams is list && s.teams.size() == 2 && s.teams[0].leute.size() == n && s.teams[1].leute.size() == n
+          && s.sieger is int && s.sieger >= 0 && s.sieger < 2 && s.ziel is int && s.ziel > 0;
       }
       function einzeln(s) { return s.folge is list && s.folge.size() >= 3 && s.folge.size() <= 20; }
       allow read, delete: if mitglied();

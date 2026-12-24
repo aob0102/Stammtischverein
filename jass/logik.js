@@ -2,8 +2,8 @@
 const Jass = (() => {
   const MIN_SPIELE = 5, MIN_DUO = 4;
   const ARTEN = [
-    { id: 'kreuz4', name: 'Kreuzjass zu viert', teams: 2 },
-    { id: 'kreuz6', name: 'Kreuzjass zu sechst', teams: 3 },
+    { id: 'kreuz4', name: 'Kreuzjass zu viert', teams: 2, groesse: 2 },
+    { id: 'kreuz6', name: 'Kreuzjass zu sechst', teams: 2, groesse: 3 },
     { id: 'sack', name: 'Sackjass' },
     { id: 'hinten', name: 'Von hinten', strafe: 50 }
   ];
@@ -40,13 +40,16 @@ const Jass = (() => {
     z.forEach((x, i) => x.platz = !x.zaehlt ? null : i && z[i - 1].quote === x.quote && z[i - 1].siege === x.siege ? z[i - 1].platz : i + 1);
     return z;
   }
+  // Duo = zwei, die im selben Team waren. Ein Dreierteam zählt daher für drei Duos.
+  const paare = l => l.flatMap((a, i) => l.slice(i + 1).map(b => [a, b]));
   function duos(spiele) {
     const m = new Map();
     for (const s of spiele.filter(istTeam)) s.teams.forEach((t, i) => {
-      const leute = [...t.leute].sort((a, b) => a.localeCompare(b, 'de')), k = JSON.stringify(leute);
-      const d = m.get(k) || { leute, spiele: 0, siege: 0 };
-      d.spiele++; if (i === s.sieger) d.siege++;
-      m.set(k, d);
+      for (const leute of paare([...t.leute].sort((a, b) => a.localeCompare(b, 'de')))) {
+        const k = JSON.stringify(leute), d = m.get(k) || { leute, spiele: 0, siege: 0 };
+        d.spiele++; if (i === s.sieger) d.siege++;
+        m.set(k, d);
+      }
     });
     return [...m.values()].map(d => ({ ...d, quote: d.siege / d.spiele })).filter(d => d.spiele >= MIN_DUO)
       .sort((a, b) => b.quote - a.quote || b.spiele - a.spiele);

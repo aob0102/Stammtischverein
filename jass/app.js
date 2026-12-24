@@ -5,7 +5,7 @@ const JassApp = (() => {
   const proz = q => Math.round(q * 100) + ' %';
   const heute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
   const schoen = d => d.split('-').reverse().join('.');
-  const leer = a => ({ art: a, slots: Array(2 * (Jass.art(a).teams || 0)).fill(null), punkte: Array(Jass.art(a).teams || 0).fill(''), folge: [], strafe: [], sieger: null, datum: heute(), ziel: String(Jass.art(a).strafe || 1000), id: null });
+  const leer = a => ({ art: a, slots: Array((Jass.art(a).teams || 0) * (Jass.art(a).groesse || 0)).fill(null), punkte: Array(Jass.art(a).teams || 0).fill(''), folge: [], strafe: [], sieger: null, datum: heute(), ziel: String(Jass.art(a).strafe || 1000), id: null });
   let db = { leute: [], spiele: [] }, form = leer('kreuz4'), jahr = heute().slice(0, 4), wertung = 'team', wer = '', zurueck = null, uhr;
 
   const speicher = () => window.JassSpeicher;
@@ -18,13 +18,12 @@ const JassApp = (() => {
     $('speichern').textContent = form.id ? 'Änderung speichern' : 'Spiel speichern';
     $('leeren').textContent = form.id ? 'Abbrechen' : 'Leeren';
     $('arten').innerHTML = knoepfe(Jass.ARTEN.map(x => [x.id, x.name]), form.art, 'art');
-    $('tafel').className = 'tafel' + (a.teams === 3 ? ' drei' : '');
     $('zielbox').style.display = a.teams || a.strafe ? '' : 'none'; $('zieltext').textContent = a.strafe ? 'Verloren ab' : 'oder';
     $('eintragen').classList.toggle('aendern', !!form.id);
     $('zielwahl').innerHTML = a.teams ? knoepfe([['1000', 'Auf 1000'], ['500', 'Auf 500']], form.ziel, 'ziel') : '';
     if (a.teams) {
       $('tafel').innerHTML = `<div class="teams" style="--n:${a.teams}">` + form.punkte.map((p, i) => `<div class="team"><b>Team ${i + 1}</b>` +
-        [0, 1].map(j => { const n = form.slots[2 * i + j]; return `<button type="button" class="slot ${n ? 'voll' : ''}" data-slot="${2 * i + j}" ${n ? `aria-label="${esc(n)} entfernen"` : 'tabindex="-1"'}>${n ? esc(n) : 'Spieler'}</button>`; }).join('') +
+        Array.from({ length: a.groesse }, (_, j) => { const k = a.groesse * i + j, n = form.slots[k]; return `<button type="button" class="slot ${n ? 'voll' : ''}" data-slot="${k}" ${n ? `aria-label="${esc(n)} entfernen"` : 'tabindex="-1"'}>${n ? esc(n) : 'Spieler'}</button>`; }).join('') +
         `<input class="pkt" id="pkt${i}" data-pkt="${i}" inputmode="numeric" maxlength="5" placeholder="0" aria-label="Gesamtpunkte Team ${i + 1}" value="${esc(p)}"><div class="sieg" id="sieg${i}"></div></div>`).join('') + '</div>';
       zeigeSieger();
     } else if (a.strafe) {
@@ -65,7 +64,7 @@ const JassApp = (() => {
       if (!e.erreicht) return sag(`Noch kein Team hat ${ziel} Punkte erreicht.`);
       if (e.offen && !(form.sieger !== null && p[form.sieger] >= ziel)) return sag('Mehrere Teams sind am Ziel. Tipp an, wer zuerst dort war.');
       s.ziel = ziel; s.sieger = e.offen ? form.sieger : e.index;
-      s.teams = p.map((x, i) => ({ leute: [form.slots[2 * i], form.slots[2 * i + 1]], punkte: x }));
+      s.teams = p.map((x, i) => ({ leute: form.slots.slice(a.groesse * i, a.groesse * (i + 1)), punkte: x }));
     } else {
       if (form.folge.length < 3) return sag(a.strafe ? 'Bitte mindestens drei Spieler antippen.' : 'Bitte mindestens drei Spieler der Reihe nach antippen.');
       s.folge = [...form.folge];
@@ -139,7 +138,11 @@ const JassApp = (() => {
     else if (d.weg) { const alt = db.spiele.find(s => s.id === d.weg); if (form.id === d.weg) { form = leer(form.art); zeigeForm(); } speicher().spielLoeschen(d.weg); toast('Spiel gelöscht', () => speicher().spielSpeichern(alt)); }
     else if (d.aendern) {
       const s = db.spiele.find(x => x.id === d.aendern); form = leer(s.art); form.id = s.id; form.datum = s.datum;
-      if (s.teams) { form.slots = s.teams.flatMap(t => t.leute); form.punkte = s.teams.map(t => String(t.punkte)); form.sieger = s.sieger; form.ziel = String(s.ziel); } else { form.folge = [...s.folge]; form.strafe = s.strafe ? s.strafe.map(String) : s.folge.map(() => ''); if (s.ziel) form.ziel = String(s.ziel); }
+      if (s.teams) {
+        form.slots = s.teams.flatMap(t => t.leute); form.ziel = String(s.ziel);
+        // Früher gab es zu sechst drei Zweierteams. Bei solchen Spielen die Punkte neu eintragen.
+        if (s.teams.length === Jass.art(s.art).teams) { form.punkte = s.teams.map(t => String(t.punkte)); form.sieger = s.sieger; }
+      } else { form.folge = [...s.folge]; form.strafe = s.strafe ? s.strafe.map(String) : s.folge.map(() => ''); if (s.ziel) form.ziel = String(s.ziel); }
       sag(''); zeigeForm(); location.hash = 'eintragen';
     }
   });
