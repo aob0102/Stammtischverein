@@ -98,6 +98,7 @@ tr.preis:not(.zone){background:#e9ae4b1f}tr.abstieg:not(.zone){background:#e5533
 .balken i{display:block;height:100%;background:var(--band);border-radius:3px}
 :root[data-theme=dark] .balken i{background:#d2503f}
 .duo:first-child .balken i{background:var(--gold)}
+#duoliste+h3{margin-top:28px}
 .zwei{display:grid;gap:34px}
 @media(min-width:760px){.zwei{grid-template-columns:1fr 1fr}}
 #wer{width:100%;margin:12px 0;border-color:var(--line)}
@@ -140,7 +141,7 @@ footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
 <div class="reihe"><label>Datum<input id="datum" type="date"></label><label>Neuer Spieler<input id="neu" maxlength="20" autocomplete="off"></label><button id="dazu" type="button">Hinzufügen</button></div>
 </div></section>
 <section id="rangliste"><div class="wrap flaeche"><h2>Tabelle</h2><div class="kopf"><div class="seg" id="wertung"></div><div class="seg jahre"></div></div><div class="seg" id="ansicht" style="margin-bottom:12px"></div><div id="rang"></div></div></section>
-<section id="duos"><div class="wrap flaeche"><h2>Duos und Gegner</h2><div class="kopf"><div class="seg jahre"></div></div><div class="zwei"><div><h3>Beste Duos</h3><div id="duoliste"></div></div><div><h3>Spieler im Detail</h3><select id="wer" aria-label="Spieler auswählen"></select><div id="detail"></div></div></div></div></section>
+<section id="duos"><div class="wrap flaeche"><h2>Duos, Trios und Gegner</h2><div class="kopf"><div class="seg jahre"></div></div><div class="zwei"><div><h3>Beste Duos</h3><div id="duoliste"></div><h3>Beste Trios</h3><p class="klein">Kreuzjass zu sechst</p><div id="trioliste"></div></div><div><h3>Spieler im Detail</h3><select id="wer" aria-label="Spieler auswählen"></select><div id="detail"></div></div></div></div></section>
 <section id="spiele"><div class="wrap flaeche"><h2>Alle Spiele</h2><div class="kopf"><div class="seg jahre"></div></div><div id="liste"></div></div></section>
 <section id="mitglieder"><div class="wrap flaeche"><h2>Mitglieder</h2><div id="anfragen"></div><div id="mitgliederliste"></div><button class="still ab" type="button">Abmelden</button></div></section>
 </main>
@@ -153,7 +154,8 @@ footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
 <li>Am Jahresende bekommen die ersten drei einen Preis von Frastanzer. Bei der JVA zahlt der Drittletzte 1 Runde, der Vorletzte 2 Runden und der Letzte 3 Runden und 1 Runde Schnaps. Das gilt für Kreuzjass und „Von hinten“ getrennt.</li>
 <li>Preise und Runden sind ein Vorschlag und noch mit dem Vorstand abzustimmen.</li>
 <li>Kreuzjass zu viert und zu sechst (3 gegen 3) zählen gemeinsam.</li>
-<li>Ein Duo sind zwei, die im selben Team waren. Das zählt auch in einem Dreierteam.</li></ul></div></footer>
+<li>Ein Duo sind zwei, die im selben Team waren. Das zählt auch in einem Dreierteam.</li>
+<li>Ein Trio ist ein ganzes Dreierteam beim Kreuzjass zu sechst.</li></ul></div></footer>
 <div id="toast" hidden><span></span><button type="button">Rückgängig</button></div>
 <script src="logik.js"></script>
 <script src="config.js"></script>

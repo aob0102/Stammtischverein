@@ -143,8 +143,10 @@ const JassApp = (() => {
     zeigeTabelle();
 
     const team = Jass.filter(db.spiele, jahr, 'team'), d = Jass.duos(team);
-    $('duoliste').innerHTML = d.slice(0, 8).map(x => `<div class="duo"><b>${x.leute.map(esc).join(' und ')}</b><span>${x.siege} von ${x.spiele}</span><div class="balken"><i style="width:${x.quote * 100}%"></i></div></div>`).join('') +
-      `<p class="klein">Gewertet ab ${Jass.MIN_DUO} gemeinsamen Spielen.${d.length ? '' : ' Dafür gibt es in dieser Auswahl noch zu wenige.'}</p>`;
+    const liste = (l, min) => l.slice(0, 8).map(x => `<div class="duo"><b>${x.leute.slice(0, -1).map(esc).join(', ')} und ${esc(x.leute.at(-1))}</b><span>${x.siege} von ${x.spiele}</span><div class="balken"><i style="width:${x.quote * 100}%"></i></div></div>`).join('') +
+      `<p class="klein">Gewertet ab ${min} gemeinsamen Spielen.${l.length ? '' : ' Dafür gibt es in dieser Auswahl noch zu wenige.'}</p>`;
+    $('duoliste').innerHTML = liste(d, Jass.MIN_DUO);
+    $('trioliste').innerHTML = liste(Jass.trios(team), Jass.MIN_TRIO);
     if (!db.leute.includes(wer)) wer = db.leute[0] || '';
     $('wer').innerHTML = db.leute.map(n => `<option ${n === wer ? 'selected' : ''}>${esc(n)}</option>`).join('');
     const z = Jass.tabelle(team).find(x => x.name === wer), partner = d.find(x => x.leute.includes(wer)), ang = Jass.angstgegner(team, wer);

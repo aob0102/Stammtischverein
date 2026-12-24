@@ -1,6 +1,6 @@
 // Reine Berechnungen, ohne Bezug zur Seite.
 const Jass = (() => {
-  const MIN_SPIELE = 5, MIN_DUO = 4;
+  const MIN_SPIELE = 5, MIN_DUO = 4, MIN_TRIO = 3;
   const ARTEN = [
     { id: 'kreuz4', name: 'Kreuzjass zu viert', teams: 2, groesse: 2 },
     { id: 'kreuz6', name: 'Kreuzjass zu sechst', teams: 2, groesse: 3 },
@@ -65,18 +65,21 @@ const Jass = (() => {
   }
   // Duo = zwei, die im selben Team waren. Ein Dreierteam zählt daher für drei Duos.
   const paare = l => l.flatMap((a, i) => l.slice(i + 1).map(b => [a, b]));
-  function duos(spiele) {
+  // Trio = ein ganzes Dreierteam beim Kreuzjass zu sechst.
+  const trio = l => l.length === 3 ? [l] : [];
+  function gruppen(spiele, bilden, min) {
     const m = new Map();
     for (const s of spiele.filter(istTeam)) s.teams.forEach((t, i) => {
-      for (const leute of paare([...t.leute].sort((a, b) => a.localeCompare(b, 'de')))) {
+      for (const leute of bilden([...t.leute].sort((a, b) => a.localeCompare(b, 'de')))) {
         const k = JSON.stringify(leute), d = m.get(k) || { leute, spiele: 0, siege: 0 };
         d.spiele++; if (i === s.sieger) d.siege++;
         m.set(k, d);
       }
     });
-    return [...m.values()].map(d => ({ ...d, quote: d.siege / d.spiele })).filter(d => d.spiele >= MIN_DUO)
+    return [...m.values()].map(d => ({ ...d, quote: d.siege / d.spiele })).filter(d => d.spiele >= min)
       .sort((a, b) => b.quote - a.quote || b.spiele - a.spiele);
   }
+  const duos = spiele => gruppen(spiele, paare, MIN_DUO), trios = spiele => gruppen(spiele, trio, MIN_TRIO);
   // Angstgegner: gegen wen verliert man anteilig am öftesten (Gegner hat das Spiel gewonnen).
   function angstgegner(spiele, name) {
     const m = new Map();
@@ -92,6 +95,6 @@ const Jass = (() => {
     return [...m.values()].filter(e => e.spiele >= MIN_DUO && e.verloren)
       .sort((a, b) => b.verloren / b.spiele - a.verloren / a.spiele || b.spiele - a.spiele)[0] || null;
   }
-  return { ARTEN, MIN_SPIELE, MIN_DUO, art, istTeam, siegerVon, letzteVon, leuteVon, filter, sieger, tabelle, liga, duos, angstgegner };
+  return { ARTEN, MIN_SPIELE, MIN_DUO, MIN_TRIO, art, istTeam, siegerVon, letzteVon, leuteVon, filter, sieger, tabelle, liga, duos, trios, angstgegner };
 })();
 if (typeof module !== 'undefined') module.exports = Jass;
