@@ -73,16 +73,24 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .mit{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.mit span{flex:1 1 100%;overflow-wrap:anywhere}.mit small{display:block;color:var(--soft);font-size:14px}
 #netz{text-align:center;padding:6px 16px;font-size:14px;background:var(--gold);color:#241214}
 .flaeche{padding-block:26px 40px}
-.kopf{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 20px;justify-content:space-between}
-.spitze{background:var(--band);color:#fff;border-radius:10px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end;margin-bottom:18px}
-.spitze strong{font:700 clamp(40px,10vw,64px)/1 "Barlow Condensed",sans-serif}
-.spitze span{font-size:16px}
+.kopf{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 12px;justify-content:space-between}
+.liga{background:#1c0b0d;color:#f8efee;border-radius:12px;overflow:hidden;margin-inline:-6px}
+.ligakopf{background:var(--band);padding:18px 16px 16px}.ligakopf h3{font-size:clamp(34px,9vw,52px)}.ligakopf p{font-size:18px;margin-top:6px}.ligakopf small{font-size:14px;color:#f0cfcc}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{font-size:14px;color:var(--soft);text-align:right;font-weight:600;padding:6px}
-td{padding:11px 6px;border-top:1px solid var(--line);text-align:right}
+th{font-size:14px;color:#c9b1af;text-align:right;font-weight:600;padding:9px 5px;white-space:nowrap}abbr{text-decoration:none}
+td{padding:10px 5px;border-top:1px solid #3a2023;text-align:right}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
-td:nth-child(2){font-weight:600}td.q{font-weight:700;color:var(--red)}
-tr.wenig{color:var(--soft)}
+th:first-child,td:first-child{padding-left:12px;width:58px;white-space:nowrap}th:last-child,td:last-child{padding-right:14px}
+td strong{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}td.q{font-weight:700;font-size:17px;white-space:nowrap}
+.platznr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#4a3335;font-size:16px}
+.preis .platznr{background:var(--gold);color:#241214}.abstieg .platznr{background:#e5533d;color:#1c0b0d}.offen .platznr{background:none}
+tr.preis:not(.zone){background:#e9ae4b1f}tr.abstieg:not(.zone){background:#e5533d24}tr.offen{color:#c9b1af}
+.auf,.ab-{font-style:normal;font-size:13px;margin-left:3px;color:#7fd18b}.ab-{color:#ff8d7a}
+.zone th{text-align:left;padding:7px 14px 7px 12px;font-size:15px;color:#241214;background:#a99593}.zone.preis th{background:var(--gold)}.zone.abstieg th{background:#e5533d}.zone.offen th{background:#4a3335;color:#f8efee}
+.zone span{font-weight:700}.zone em{font-style:normal;font-weight:500;float:right}
+.form{display:flex;gap:3px;margin-top:4px}.form i{font:600 13px/18px Barlow,sans-serif;width:18px;text-align:center;border-radius:3px;background:#4a3335;color:#e3cfcd}.form .s{background:#7fd18b;color:#10240f}
+.zahlt{display:block;font-size:14px;line-height:1.3;color:#ffb3a5;margin-top:4px}
+@media(max-width:420px){th:nth-child(n+3),td:nth-child(n+3){padding-inline:4px}td{font-size:15px}th:last-child,td:last-child{padding-right:12px}}
 .klein{color:var(--soft);font-size:14px;margin-top:10px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}
 .balken{grid-column:1/-1;height:12px;background:var(--tint);border-radius:3px}
@@ -107,7 +115,7 @@ footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
 </head>
 <body>
 <header><div class="wrap"><img src="logo.webp" alt="Logo Stammtischverein Oberland"><div><h1>Jasstafel Oberland</h1><p><a href="../index.html">Stammtischverein Oberland</a></p></div><button id="konto" type="button" hidden>Konto</button></div></header>
-<nav hidden><div class="wrap" id="nav"><a href="#eintragen">Eintragen</a><a href="#rangliste">Rangliste</a><a href="#duos">Duos</a><a href="#spiele">Spiele</a></div></nav>
+<nav hidden><div class="wrap" id="nav"><a href="#eintragen">Eintragen</a><a href="#rangliste">Tabelle</a><a href="#duos">Duos</a><a href="#spiele">Spiele</a></div></nav>
 <div id="netz" role="status" hidden>Noch nicht übertragen. Wird gesendet, sobald du Empfang hast.</div>
 <main>
 <div id="tor" class="wrap flaeche">
@@ -130,7 +138,7 @@ footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
 <div class="fertig"><button class="haupt" id="speichern" type="button">Spiel speichern</button><button class="still" id="leeren" type="button">Leeren</button><p id="hinweis" role="status"></p></div>
 <div class="reihe"><label>Datum<input id="datum" type="date"></label><label>Neuer Spieler<input id="neu" maxlength="20" autocomplete="off"></label><button id="dazu" type="button">Hinzufügen</button></div>
 </div></section>
-<section id="rangliste"><div class="wrap flaeche"><h2>Rangliste</h2><div class="kopf"><div class="seg" id="wertung"></div><div class="seg jahre"></div></div><div id="rang"></div></div></section>
+<section id="rangliste"><div class="wrap flaeche"><h2>Tabelle</h2><div class="kopf"><div class="seg" id="wertung"></div><div class="seg jahre"></div></div><div class="seg" id="ansicht" style="margin-bottom:12px"></div><div id="rang"></div></div></section>
 <section id="duos"><div class="wrap flaeche"><h2>Duos und Gegner</h2><div class="kopf"><div class="seg jahre"></div></div><div class="zwei"><div><h3>Beste Duos</h3><div id="duoliste"></div></div><div><h3>Spieler im Detail</h3><select id="wer" aria-label="Spieler auswählen"></select><div id="detail"></div></div></div></div></section>
 <section id="spiele"><div class="wrap flaeche"><h2>Alle Spiele</h2><div class="kopf"><div class="seg jahre"></div></div><div id="liste"></div></div></section>
 <section id="mitglieder"><div class="wrap flaeche"><h2>Mitglieder</h2><div id="anfragen"></div><div id="mitgliederliste"></div><button class="still ab" type="button">Abmelden</button></div></section>
@@ -138,7 +146,8 @@ footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
 <footer hidden><div class="wrap"><h3>So wird gezählt</h3><ul>
 <li>Von hinten: Wer am wenigsten Strafpunkte hat, gewinnt. Bei Gleichstand bekommen beide den Sieg.</li>
 <li>Beim Sackjass zählt die Reihenfolge, der Erste bekommt den Sieg.</li>
-<li>Die Rangliste geht nach Siegquote. Einen Platz gibt es ab 5 Spielen.</li>
+<li>Die Liga geht nach Siegquote, dann nach Siegen und Punktedifferenz. Einen Platz gibt es ab 5 Spielen im Jahr.</li>
+<li>Am Jahresende bekommen die ersten drei einen Preis von Frastanzer. Bei der JVA zahlt der Drittletzte 1 Runde, der Vorletzte 2 Runden und der Letzte 3 Runden und 1 Runde Schnaps.</li>
 <li>Kreuzjass zu viert und zu sechst (3 gegen 3) zählen gemeinsam.</li>
 <li>Ein Duo sind zwei, die im selben Team waren. Das zählt auch in einem Dreierteam.</li></ul></div></footer>
 <div id="toast" hidden><span></span><button type="button">Rückgängig</button></div>

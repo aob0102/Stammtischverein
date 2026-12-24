@@ -6,7 +6,7 @@ const JassApp = (() => {
   const heute = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
   const schoen = d => d.split('-').reverse().join('.');
   const leer = a => ({ art: a, slots: Array((Jass.art(a).teams || 0) * (Jass.art(a).groesse || 0)).fill(null), punkte: Array(Jass.art(a).teams || 0).fill(''), folge: [], strafe: [], sieger: null, datum: heute(), ziel: String(Jass.art(a).strafe || 1000), id: null });
-  let db = { leute: [], spiele: [] }, form = leer('kreuz4'), jahr = heute().slice(0, 4), wertung = 'team', wer = '', zurueck = null, uhr;
+  let db = { leute: [], spiele: [] }, form = leer('kreuz4'), jahr = heute().slice(0, 4), wertung = 'team', ansicht = 'bilanz', wer = '', zurueck = null, uhr;
 
   const speicher = () => window.JassSpeicher;
   const neueId = () => crypto.randomUUID();
@@ -87,17 +87,44 @@ const JassApp = (() => {
     clearTimeout(uhr); uhr = setTimeout(() => { $('toast').hidden = true; }, 7000);
   }
 
+  const ZONEN = {
+    preis: ['Preisränge', 'Preis von Frastanzer'], mitte: ['Mittelfeld', 'Kein Preis, keine Runde'],
+    abstieg: ['Abstiegszone', 'Zahlt bei der JVA'], offen: ['Noch ohne Platz', `Ab ${Jass.MIN_SPIELE} Spielen`]
+  };
+  function zeigeTabelle() {
+    const spiele = Jass.filter(db.spiele, jahr, wertung), team = wertung === 'team', istLiga = team && jahr !== 'alle';
+    if (!spiele.length) { $('rang').innerHTML = '<p>Noch keine Spiele in dieser Auswahl.</p>'; return; }
+    const reihen = Jass.liga(spiele), laufend = jahr >= heute().slice(0, 4), meister = reihen.filter(z => z.platz === 1);
+    const titel = istLiga ? `Jassliga ${jahr}` : `${team ? 'Kreuzjass' : 'Einzelspiele'} ${jahr === 'alle' ? 'aller Jahre' : jahr}`;
+    const spitze = meister.length ? `<p><b>${meister.map(z => esc(z.name)).join(', ')}</b> ${istLiga && !laufend ? 'ist Jahresmeister' : meister.length > 1 ? 'führen' : 'führt'}</p>` : '';
+    const abk = (k, l) => `<abbr title="${l}">${k}</abbr>`, zahl = x => x === null ? '–' : x.toLocaleString('de-AT', { maximumFractionDigits: team ? 0 : 1 });
+    const mitVz = x => (x > 0 ? '+' : x < 0 ? '−' : '') + zahl(Math.abs(x));
+    // Je Spalte: Überschrift, Wert, hervorgehoben
+    const spalten = ansicht === 'bilanz'
+      ? [[abk('Sp', 'Spiele'), z => z.spiele], [abk('S', 'Siege'), z => z.siege], team ? [abk('N', 'Niederlagen'), z => z.spiele - z.siege] : ['Letzter', z => z.letzter], ['Quote', z => proz(z.quote), 1]]
+      : team ? [['Gesamt', z => zahl(z.punkte)], [abk('Diff.', 'Punktedifferenz'), z => mitVz(z.diff)], [abk('Ø Spiel', 'Durchschnitt pro Spiel'), z => zahl(z.schnitt), 1]]
+        : [[abk('Sp', 'Spiele von hinten'), z => z.mitPunkten], ['Gesamt', z => z.mitPunkten ? zahl(z.punkte) : '–'], [abk('Ø Spiel', 'Durchschnitt pro Spiel'), z => zahl(z.schnitt), 1]];
+    let zone = '';
+    const zeile = z => {
+      const kopf = z.zone !== zone && (istLiga || z.zone === 'offen') ? `<tr class="zone ${z.zone}"><th colspan="${spalten.length + 2}" scope="rowgroup"><span>${ZONEN[z.zone][0]}</span><em>${ZONEN[z.zone][1]}</em></th></tr>` : '';
+      zone = z.zone;
+      const pfeil = z.bewegung ? `<i class="${z.bewegung > 0 ? 'auf' : 'ab-'}" role="img" aria-label="${Math.abs(z.bewegung)} ${Math.abs(z.bewegung) === 1 ? 'Platz' : 'Plätze'} ${z.bewegung > 0 ? 'hinauf' : 'hinunter'}">${z.bewegung > 0 ? '▲' : '▼'}</i>` : '';
+      return kopf + `<tr class="${istLiga || z.zone === 'offen' ? z.zone : 'mitte'}"><td><b class="platznr">${z.platz || '–'}</b>${pfeil}</td>` +
+        `<td><strong>${esc(z.name)}</strong><span class="form" role="img" aria-label="Letzte Spiele: ${z.form.map(s => s ? 'Sieg' : 'Niederlage').join(', ')}">${z.form.map(s => `<i class="${s ? 's' : 'n'}">${s ? 'S' : 'N'}</i>`).join('')}</span>${istLiga && z.zahlt ? `<span class="zahlt">${z.zahlt}</span>` : ''}</td>` +
+        spalten.map(([, wert, fett]) => `<td${fett ? ' class="q"' : ''}>${wert(z)}</td>`).join('') + '</tr>';
+    };
+    $('rang').innerHTML = `<div class="liga"><div class="ligakopf"><h3>${titel}</h3>${spitze}<small>${istLiga && laufend ? 'Zwischenstand' : 'Stand'} nach ${spiele.length} ${spiele.length === 1 ? 'Spiel' : 'Spielen'}</small></div>` +
+      `<table><thead><tr><th>Pl.</th><th>Name</th>${spalten.map(([k]) => `<th>${k}</th>`).join('')}</tr></thead><tbody>${reihen.map(zeile).join('')}</tbody></table></div>` +
+      (ansicht === 'punkte' ? `<p class="klein">${team ? 'Gezählt werden die Punkte deines Teams. Für den Durchschnitt werden Spiele auf 500 auf 1000 hochgerechnet.' : 'Nur von hinten, weniger ist besser. Beim Sackjass gibt es keine Punkte.'} Gereiht wird immer nach der Siegquote.</p>` : '');
+  }
+
   function zeigeAuswertung() {
-    const jahre = [...new Set(db.spiele.map(s => s.datum.slice(0, 4)))].sort().reverse();
+    const jahre = [...new Set([heute().slice(0, 4), ...db.spiele.map(s => s.datum.slice(0, 4))])].sort().reverse();
     if (jahr !== 'alle' && !jahre.includes(jahr)) jahr = 'alle';
     document.querySelectorAll('.jahre').forEach(e => { e.innerHTML = knoepfe([...jahre.map(j => [j, j]), ['alle', 'Alle Jahre']], jahr, 'jahr'); });
     $('wertung').innerHTML = knoepfe([['team', 'Kreuzjass'], ['einzel', 'Einzelspiele']], wertung, 'wertung');
-    const t = Jass.tabelle(Jass.filter(db.spiele, jahr, wertung)), eins = t.filter(z => z.platz === 1);
-    const laufend = jahr >= heute().slice(0, 4);
-    const titel = jahr === 'alle' ? 'Beste Quote aller Jahre' : laufend ? `Führt ${jahr}` : wertung === 'team' ? `Jahresmeister ${jahr}` : `Bester Einzelspieler ${jahr}`;
-    $('rang').innerHTML = (eins.length ? `<div class="spitze"><span>${titel}</span><span></span><strong>${eins.map(z => esc(z.name)).join(', ')}</strong><span>${eins[0].siege} Siege aus ${eins[0].spiele} Spielen</span></div>` : '') +
-      (t.length ? '<table><thead><tr><th>Platz</th><th>Name</th><th>Spiele</th><th>Siege</th><th>Quote</th><th>' + (wertung === 'team' ? 'Beste Serie' : 'Letzter') + '</th></tr></thead><tbody>' +
-      t.map(z => `<tr class="${z.platz ? '' : 'wenig'}"><td>${z.platz || '–'}</td><td>${esc(z.name)}</td><td>${z.spiele}</td><td>${z.siege}</td><td class="q">${proz(z.quote)}</td><td>${wertung === 'team' ? z.beste : z.letzter}</td></tr>`).join('') + '</tbody></table>' : '<p>Noch keine Spiele in dieser Auswahl.</p>');
+    $('ansicht').innerHTML = knoepfe([['bilanz', 'Siege'], ['punkte', wertung === 'team' ? 'Punkte' : 'Strafpunkte']], ansicht, 'ansicht');
+    zeigeTabelle();
 
     const team = Jass.filter(db.spiele, jahr, 'team'), d = Jass.duos(team);
     $('duoliste').innerHTML = d.slice(0, 8).map(x => `<div class="duo"><b>${x.leute.map(esc).join(' und ')}</b><span>${x.siege} von ${x.spiele}</span><div class="balken"><i style="width:${x.quote * 100}%"></i></div></div>`).join('') +
@@ -107,6 +134,7 @@ const JassApp = (() => {
     const z = Jass.tabelle(team).find(x => x.name === wer), partner = d.find(x => x.leute.includes(wer)), ang = Jass.angstgegner(team, wer);
     const fakt = (l, w, r) => `<div class="fakt"><span>${l}</span><b>${w}</b><em>${r}</em></div>`;
     $('detail').innerHTML = z ? fakt('Siegquote', proz(z.quote), `${z.siege} von ${z.spiele}`) +
+      fakt('Punkte pro Spiel', Math.round(z.schnitt).toLocaleString('de-AT'), `${z.punkte.toLocaleString('de-AT')}<br>gesamt`) +
       fakt('Bester Partner', partner ? esc(partner.leute.find(n => n !== wer)) : 'Noch offen', partner ? `${partner.siege} von ${partner.spiele}<br>gewonnen` : '') +
       fakt('Angstgegner', ang ? esc(ang.name) : 'Noch offen', ang ? `${ang.verloren} von ${ang.spiele}<br>verloren` : '') +
       fakt('Längste Siegesserie', z.beste, z.serie ? `aktuell ${z.serie}` : 'aktuell keine') : '<p>Noch kein Kreuzjass in dieser Auswahl.</p>';
@@ -134,6 +162,7 @@ const JassApp = (() => {
     else if (d.ziel) { form.ziel = d.ziel; form.sieger = null; sag(''); zeigeForm(); }
     else if (b.id === 'nochmal') { const s = letztes(); if (s.teams) form.slots = s.teams.flatMap(t => t.leute); else if (s.strafe) { form.folge = Jass.leuteVon(s).slice().sort((x, y) => x.localeCompare(y, 'de')); form.strafe = form.folge.map(() => ''); } sag(''); zeigeForm(); }
     else if (d.jahr) { jahr = d.jahr; zeigeAuswertung(); }
+    else if (d.ansicht) { ansicht = d.ansicht; zeigeAuswertung(); }
     else if (d.wertung) { wertung = d.wertung; zeigeAuswertung(); }
     else if (d.weg) { const alt = db.spiele.find(s => s.id === d.weg); if (form.id === d.weg) { form = leer(form.art); zeigeForm(); } speicher().spielLoeschen(d.weg); toast('Spiel gelöscht', () => speicher().spielSpeichern(alt)); }
     else if (d.aendern) {

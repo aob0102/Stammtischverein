@@ -23,22 +23,41 @@ const Jass = (() => {
     const max = Math.max(...punkte), drueber = punkte.filter(p => p >= ziel).length;
     return { index: punkte.indexOf(max), erreicht: max >= ziel, offen: drueber > 1 };
   }
+  // Punkte eines Spielers: beim Kreuzjass die seines Teams, bei „von hinten“ seine Strafpunkte, beim Sackjass keine.
+  const punkteVon = (s, n) => istTeam(s) ? s.teams.find(t => t.leute.includes(n)).punkte : s.strafe ? s.strafe[s.folge.indexOf(n)] : null;
   function tabelle(spiele) {
     const m = new Map();
     for (const s of spiele) {
       const gew = siegerVon(s), letzte = letzteVon(s);
       for (const n of leuteVon(s)) {
-        const z = m.get(n) || { name: n, spiele: 0, siege: 0, serie: 0, beste: 0, letzter: 0 };
+        const z = m.get(n) || { name: n, spiele: 0, siege: 0, serie: 0, beste: 0, letzter: 0, diff: 0, punkte: 0, gerechnet: 0, mitPunkten: 0, form: [] };
         z.spiele++;
         if (letzte.includes(n)) z.letzter++;
+        if (istTeam(s)) for (const t of s.teams) z.diff += t.leute.includes(n) ? t.punkte : -t.punkte;
+        const p = punkteVon(s, n);
+        // Für den Schnitt zählt jedes Spiel gleich: ein Spiel auf 500 wird auf 1000 hochgerechnet.
+        if (p !== null) { z.punkte += p; z.gerechnet += p * (istTeam(s) ? 1000 : art(s.art).strafe) / s.ziel; z.mitPunkten++; }
+        z.form = [...z.form, gew.includes(n)].slice(-5);
         if (gew.includes(n)) { z.siege++; z.serie++; z.beste = Math.max(z.beste, z.serie); } else z.serie = 0;
         m.set(n, z);
       }
     }
-    const z = [...m.values()].map(x => ({ ...x, quote: x.siege / x.spiele, zaehlt: x.spiele >= MIN_SPIELE }));
-    z.sort((a, b) => b.zaehlt - a.zaehlt || b.quote - a.quote || b.siege - a.siege || a.name.localeCompare(b.name, 'de'));
-    z.forEach((x, i) => x.platz = !x.zaehlt ? null : i && z[i - 1].quote === x.quote && z[i - 1].siege === x.siege ? z[i - 1].platz : i + 1);
+    const z = [...m.values()].map(x => ({ ...x, quote: x.siege / x.spiele, schnitt: x.mitPunkten ? x.gerechnet / x.mitPunkten : null, zaehlt: x.spiele >= MIN_SPIELE }));
+    z.sort((a, b) => b.zaehlt - a.zaehlt || b.quote - a.quote || b.siege - a.siege || b.diff - a.diff || a.name.localeCompare(b.name, 'de'));
+    z.forEach((x, i) => x.platz = !x.zaehlt ? null : i && z[i - 1].quote === x.quote && z[i - 1].siege === x.siege && z[i - 1].diff === x.diff ? z[i - 1].platz : i + 1);
     return z;
+  }
+  // Liga eines Jahres: die ersten drei bekommen Preise, die letzten drei zahlen Runden.
+  // Bei weniger als sechs gewerteten Spielern haben die Preisränge Vorrang.
+  const RUNDEN = ['3 Runden und 1 Runde Schnaps', '2 Runden', '1 Runde'];
+  function liga(spiele) {
+    const t = tabelle(spiele), n = t.filter(z => z.zaehlt).length, tag = sortiert(spiele).at(-1)?.datum;
+    const vorher = new Map(tabelle(spiele.filter(s => s.datum !== tag)).map(z => [z.name, z.platz]));
+    return t.map((z, i) => {
+      const vonHinten = n - 1 - i;
+      const zone = !z.zaehlt ? 'offen' : i < 3 ? 'preis' : vonHinten < 3 ? 'abstieg' : 'mitte';
+      return { ...z, zone, zahlt: zone === 'abstieg' ? RUNDEN[vonHinten] : '', bewegung: z.platz && vorher.get(z.name) ? vorher.get(z.name) - z.platz : 0 };
+    });
   }
   // Duo = zwei, die im selben Team waren. Ein Dreierteam zählt daher für drei Duos.
   const paare = l => l.flatMap((a, i) => l.slice(i + 1).map(b => [a, b]));
@@ -69,6 +88,6 @@ const Jass = (() => {
     return [...m.values()].filter(e => e.spiele >= MIN_DUO && e.verloren)
       .sort((a, b) => b.verloren / b.spiele - a.verloren / a.spiele || b.spiele - a.spiele)[0] || null;
   }
-  return { ARTEN, MIN_SPIELE, MIN_DUO, art, istTeam, siegerVon, letzteVon, leuteVon, filter, sieger, tabelle, duos, angstgegner };
+  return { ARTEN, MIN_SPIELE, MIN_DUO, art, istTeam, siegerVon, letzteVon, leuteVon, filter, sieger, tabelle, liga, duos, angstgegner };
 })();
 if (typeof module !== 'undefined') module.exports = Jass;
