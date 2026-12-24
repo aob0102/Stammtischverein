@@ -16,7 +16,7 @@ const Jass = (() => {
   const leuteVon = s => istTeam(s) ? s.teams.flatMap(t => t.leute) : s.folge;
   const sortiert = spiele => [...spiele].sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : (a.zeit || 0) - (b.zeit || 0));
   const filter = (spiele, jahr, wertung) => sortiert(spiele).filter(s =>
-    (jahr === 'alle' || s.datum.startsWith(jahr)) && (!wertung || (wertung === 'team') === istTeam(s)));
+    (jahr === 'alle' || s.datum.startsWith(jahr)) && (!wertung || (wertung === 'team' ? istTeam(s) : s.art === wertung)));
 
   // Vorschlag für den Sieger: höchste Punktzahl. offen = mehrere am Ziel, dann entscheidet, wer zuerst dort war.
   function sieger(punkte, ziel) {
@@ -25,7 +25,11 @@ const Jass = (() => {
   }
   // Punkte eines Spielers: beim Kreuzjass die seines Teams, bei „von hinten“ seine Strafpunkte, beim Sackjass keine.
   const punkteVon = (s, n) => istTeam(s) ? s.teams.find(t => t.leute.includes(n)).punkte : s.strafe ? s.strafe[s.folge.indexOf(n)] : null;
-  function tabelle(spiele) {
+  // Gereiht wird nach Siegquote, bei nachSchnitt nach den wenigsten Strafpunkten pro Spiel.
+  const vergleich = nachSchnitt => (a, b) => b.zaehlt - a.zaehlt ||
+    (nachSchnitt ? a.schnitt - b.schnitt || b.quote - a.quote || b.spiele - a.spiele : b.quote - a.quote || b.siege - a.siege || b.diff - a.diff);
+  function tabelle(spiele, nachSchnitt) {
+    const vgl = vergleich(nachSchnitt);
     const m = new Map();
     for (const s of spiele) {
       const gew = siegerVon(s), letzte = letzteVon(s);
@@ -43,16 +47,16 @@ const Jass = (() => {
       }
     }
     const z = [...m.values()].map(x => ({ ...x, quote: x.siege / x.spiele, schnitt: x.mitPunkten ? x.gerechnet / x.mitPunkten : null, zaehlt: x.spiele >= MIN_SPIELE }));
-    z.sort((a, b) => b.zaehlt - a.zaehlt || b.quote - a.quote || b.siege - a.siege || b.diff - a.diff || a.name.localeCompare(b.name, 'de'));
-    z.forEach((x, i) => x.platz = !x.zaehlt ? null : i && z[i - 1].quote === x.quote && z[i - 1].siege === x.siege && z[i - 1].diff === x.diff ? z[i - 1].platz : i + 1);
+    z.sort((a, b) => vgl(a, b) || a.name.localeCompare(b.name, 'de'));
+    z.forEach((x, i) => x.platz = !x.zaehlt ? null : i && !vgl(z[i - 1], x) ? z[i - 1].platz : i + 1);
     return z;
   }
   // Liga eines Jahres: die ersten drei bekommen Preise, die letzten drei zahlen Runden.
   // Bei weniger als sechs gewerteten Spielern haben die Preisränge Vorrang.
   const RUNDEN = ['3 Runden und 1 Runde Schnaps', '2 Runden', '1 Runde'];
-  function liga(spiele) {
-    const t = tabelle(spiele), n = t.filter(z => z.zaehlt).length, tag = sortiert(spiele).at(-1)?.datum;
-    const vorher = new Map(tabelle(spiele.filter(s => s.datum !== tag)).map(z => [z.name, z.platz]));
+  function liga(spiele, nachSchnitt) {
+    const t = tabelle(spiele, nachSchnitt), n = t.filter(z => z.zaehlt).length, tag = sortiert(spiele).at(-1)?.datum;
+    const vorher = new Map(tabelle(spiele.filter(s => s.datum !== tag), nachSchnitt).map(z => [z.name, z.platz]));
     return t.map((z, i) => {
       const vonHinten = n - 1 - i;
       const zone = !z.zaehlt ? 'offen' : i < 3 ? 'preis' : vonHinten < 3 ? 'abstieg' : 'mitte';
