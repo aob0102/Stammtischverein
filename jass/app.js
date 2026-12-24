@@ -93,10 +93,10 @@ const JassApp = (() => {
     abstieg: ['Abstiegszone', 'Zahlt bei der JVA'], offen: ['Noch ohne Platz', `Ab ${Jass.MIN_SPIELE} Spielen`]
   };
   function zeigeTabelle() {
-    const spiele = Jass.filter(db.spiele, jahr, wertung), team = wertung === 'team', hinten = wertung === 'hinten', offiziell = hinten ? 'schnitt' : 'quote', istLiga = team && jahr !== 'alle';
+    const spiele = Jass.filter(db.spiele, jahr, wertung), team = wertung === 'team', hinten = wertung === 'hinten', offiziell = hinten ? 'schnitt' : 'quote', istLiga = wertung !== 'sack' && jahr !== 'alle';
     if (!spiele.length) { $('rang').innerHTML = '<p>Noch keine Spiele in dieser Auswahl.</p>'; return; }
     const reihen = Jass.liga(spiele, hinten), laufend = jahr >= heute().slice(0, 4), meister = reihen.filter(z => z.platz === 1);
-    const titel = istLiga ? `Jassliga ${jahr}` : `${team ? 'Kreuzjass' : Jass.art(wertung).name} ${jahr === 'alle' ? 'aller Jahre' : jahr}`;
+    const titel = istLiga && team ? `Jassliga ${jahr}` : `${team ? 'Kreuzjass' : Jass.art(wertung).name} ${jahr === 'alle' ? 'aller Jahre' : jahr}`;
     const spitze = meister.length ? `<p><b>${meister.map(z => esc(z.name)).join(', ')}</b> ${istLiga && !laufend ? 'ist Jahresmeister' : meister.length > 1 ? 'führen' : 'führt'}</p>` : '';
     const zahl = x => x === null ? '–' : x.toLocaleString('de-AT', { maximumFractionDigits: team ? 0 : 1 });
     const mitVz = x => (x > 0 ? '+' : x < 0 ? '−' : '') + zahl(Math.abs(x));
@@ -107,7 +107,7 @@ const JassApp = (() => {
       ? [sp('spiele', 'Sp', 'Spiele', z => z.spiele), sp('siege', 'S', 'Siege', z => z.siege), team ? sp('nieder', 'N', 'Niederlagen', z => z.spiele - z.siege) : sp('letzter', 'L', 'Letzter Platz', z => z.letzter), sp('quote', 'Quote', 'Siegquote', z => z.quote, z => proz(z.quote), { relativ: 1 })]
       : team ? [sp('gesamt', 'Gesamt', 'Punkte gesamt', z => z.punkte, z => zahl(z.punkte)), sp('diff', 'Diff.', 'Punktedifferenz', z => z.diff, z => mitVz(z.diff)), schnitt]
         : [sp('mit', 'Sp', 'Spiele von hinten', z => z.mitPunkten), sp('gesamt', 'Gesamt', 'Strafpunkte gesamt', z => z.punkte, z => zahl(z.punkte), { klein: 1 }), schnitt];
-    // Ohne gewählte Spalte gilt die offizielle Reihung. Nur in der Jassliga gibt es dabei Zonen.
+    // Ohne gewählte Spalte gilt die offizielle Reihung. Nur dort gibt es Zonen, und nur in der Jahreswertung.
     const nach = spalten.find(s => s.key === sortierung && s.key !== offiziell);
     if (nach) {
       const v = nach.wert, unten = z => v(z) === null || (nach.relativ && !z.zaehlt);
@@ -130,7 +130,7 @@ const JassApp = (() => {
     };
     $('rang').innerHTML = `<div class="liga"><div class="ligakopf"><h3>${titel}</h3>${spitze}<small>${istLiga && laufend ? 'Zwischenstand' : 'Stand'} nach ${spiele.length} ${spiele.length === 1 ? 'Spiel' : 'Spielen'}</small></div>` +
       `<table><thead><tr><th>Pl.</th><th>Name</th>${spalten.map(s => `<th${s.key === aktiv ? ` aria-sort="${s.klein ? 'ascending' : 'descending'}"` : ''}><button type="button" data-sort="${s.key}" aria-label="Nach ${s.lang} sortieren">${s.k}</button></th>`).join('')}</tr></thead><tbody>${reihen.map(zeile).join('')}</tbody></table></div>` +
-      (nach ? `<p class="sortiert">Sortiert nach ${nach.lang}.${istLiga ? ' Für Preise und Abstieg zählt die Siegquote.' : ''} <button type="button" class="still" data-sort="${offiziell}">Zurück zur ${istLiga ? 'Liga' : 'normalen Tabelle'}</button></p>` : '') +
+      (nach ? `<p class="sortiert">Sortiert nach ${nach.lang}.${istLiga ? ` Für Preise und Abstieg zählt ${hinten ? 'der Durchschnitt' : 'die Siegquote'}.` : ''} <button type="button" class="still" data-sort="${offiziell}">Zurück zur ${istLiga && team ? 'Liga' : 'normalen Tabelle'}</button></p>` : '') +
       (ansicht === 'punkte' ? `<p class="klein">${team ? 'Gezählt werden die Punkte deines Teams. Gesamt zeigt die Punkte wie eingetragen. Für Differenz und Durchschnitt werden Spiele auf 500 auf 1000 hochgerechnet.' : 'Strafpunkte: Weniger ist besser. Platz 1 hat den niedrigsten Durchschnitt.'}</p>` : '');
   }
 
