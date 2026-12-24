@@ -1,0 +1,71 @@
+// Reine Berechnungen, ohne Bezug zur Seite.
+const Jass = (() => {
+  const MIN_SPIELE = 5, MIN_DUO = 4;
+  const ARTEN = [
+    { id: 'kreuz4', name: 'Kreuzjass zu viert', teams: 2 },
+    { id: 'kreuz6', name: 'Kreuzjass zu sechst', teams: 3 },
+    { id: 'sack', name: 'Sackjass' },
+    { id: 'hinten', name: 'Von hinten', strafe: 50 }
+  ];
+  const art = id => ARTEN.find(a => a.id === id);
+  const istTeam = s => !!art(s.art).teams;
+  // zeit: Zeitpunkt der ersten Eingabe, ordnet Spiele am selben Tag.
+  // Teamspiel: {art, datum, teams:[{leute:[a,b], punkte}], sieger:index}; Einzelspiel: {art, datum, folge:[1., 2., ...]}, bei „von hinten“ dazu strafe:[Strafpunkte je Platz]
+  const siegerVon = s => istTeam(s) ? s.teams[s.sieger].leute : s.strafe ? s.folge.filter((_, i) => s.strafe[i] === s.strafe[0]) : [s.folge[0]];
+  const letzteVon = s => istTeam(s) ? [] : s.strafe ? s.folge.filter((_, i) => s.strafe[i] === s.strafe.at(-1)) : [s.folge.at(-1)];
+  const leuteVon = s => istTeam(s) ? s.teams.flatMap(t => t.leute) : s.folge;
+  const sortiert = spiele => [...spiele].sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : (a.zeit || 0) - (b.zeit || 0));
+  const filter = (spiele, jahr, wertung) => sortiert(spiele).filter(s =>
+    (jahr === 'alle' || s.datum.startsWith(jahr)) && (!wertung || (wertung === 'team') === istTeam(s)));
+
+  // Vorschlag für den Sieger: höchste Punktzahl. offen = mehrere am Ziel, dann entscheidet, wer zuerst dort war.
+  function sieger(punkte, ziel) {
+    const max = Math.max(...punkte), drueber = punkte.filter(p => p >= ziel).length;
+    return { index: punkte.indexOf(max), erreicht: max >= ziel, offen: drueber > 1 };
+  }
+  function tabelle(spiele) {
+    const m = new Map();
+    for (const s of spiele) {
+      const gew = siegerVon(s), letzte = letzteVon(s);
+      for (const n of leuteVon(s)) {
+        const z = m.get(n) || { name: n, spiele: 0, siege: 0, serie: 0, beste: 0, letzter: 0 };
+        z.spiele++;
+        if (letzte.includes(n)) z.letzter++;
+        if (gew.includes(n)) { z.siege++; z.serie++; z.beste = Math.max(z.beste, z.serie); } else z.serie = 0;
+        m.set(n, z);
+      }
+    }
+    const z = [...m.values()].map(x => ({ ...x, quote: x.siege / x.spiele, zaehlt: x.spiele >= MIN_SPIELE }));
+    z.sort((a, b) => b.zaehlt - a.zaehlt || b.quote - a.quote || b.siege - a.siege || a.name.localeCompare(b.name, 'de'));
+    z.forEach((x, i) => x.platz = !x.zaehlt ? null : i && z[i - 1].quote === x.quote && z[i - 1].siege === x.siege ? z[i - 1].platz : i + 1);
+    return z;
+  }
+  function duos(spiele) {
+    const m = new Map();
+    for (const s of spiele.filter(istTeam)) s.teams.forEach((t, i) => {
+      const leute = [...t.leute].sort((a, b) => a.localeCompare(b, 'de')), k = JSON.stringify(leute);
+      const d = m.get(k) || { leute, spiele: 0, siege: 0 };
+      d.spiele++; if (i === s.sieger) d.siege++;
+      m.set(k, d);
+    });
+    return [...m.values()].map(d => ({ ...d, quote: d.siege / d.spiele })).filter(d => d.spiele >= MIN_DUO)
+      .sort((a, b) => b.quote - a.quote || b.spiele - a.spiele);
+  }
+  // Angstgegner: gegen wen verliert man anteilig am öftesten (Gegner hat das Spiel gewonnen).
+  function angstgegner(spiele, name) {
+    const m = new Map();
+    for (const s of spiele.filter(istTeam)) {
+      const ich = s.teams.findIndex(t => t.leute.includes(name));
+      if (ich < 0) continue;
+      s.teams.forEach((t, i) => i !== ich && t.leute.forEach(g => {
+        const e = m.get(g) || { name: g, spiele: 0, verloren: 0 };
+        e.spiele++; if (i === s.sieger) e.verloren++;
+        m.set(g, e);
+      }));
+    }
+    return [...m.values()].filter(e => e.spiele >= MIN_DUO && e.verloren)
+      .sort((a, b) => b.verloren / b.spiele - a.verloren / a.spiele || b.spiele - a.spiele)[0] || null;
+  }
+  return { ARTEN, MIN_SPIELE, MIN_DUO, art, istTeam, siegerVon, letzteVon, leuteVon, filter, sieger, tabelle, duos, angstgegner };
+})();
+if (typeof module !== 'undefined') module.exports = Jass;

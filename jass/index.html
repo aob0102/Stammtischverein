@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Jasstafel – Stammtischverein Oberland</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#780000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Kalam:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170909);--ink:light-dark(#241214,#f6ecea);--soft:light-dark(#6a5557,#c4adab);--line:light-dark(#e3d8d8,#46282a);--red:light-dark(#780000,#ff9d8f);--band:#780000;--gold:#e9ae4b;--tint:light-dark(#f7eeee,#2a1213);--slate:#2c3231;--chalk:#f4f3ec;--wood:#c8ad8b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,6vw,44px)}h2{font-size:clamp(28px,5vw,38px)}h3{font-size:22px}
+p{margin:0}
+.wrap{max-width:980px;margin:auto;padding-inline:16px}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px}
+header img{width:92px;height:auto;flex:none;background:#fff;border-radius:10px;padding:4px}
+header p{color:var(--soft);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding-inline:6px}
+nav a{display:grid;place-items:center;min-height:50px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent}
+nav a[aria-current]{color:var(--red);border-color:var(--red)}
+@media(max-width:420px){nav a{font-size:15px}}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;background:var(--tint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section{display:none}section.on{display:block}
+#eintragen{background:var(--band);padding-block:22px 34px}
+#eintragen>.wrap{color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:transparent;border:1.5px solid currentColor}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#eintragen .seg button[aria-pressed=true]{background:#fff;color:#780000;border-color:#fff}
+.tafel{margin-top:16px;background:var(--slate);color:var(--chalk);border:14px solid var(--wood);border-radius:10px;box-shadow:inset 0 0 0 2px #8d7354,0 10px 24px #0006;padding:16px}
+.teams{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.team{padding:4px 12px 12px;border-left:2px solid #f4f3ec66;display:grid;gap:8px;align-content:start}
+.team:first-child{border:0}
+.team b{font:700 20px Kalam,cursive}
+.slot{background:transparent;border:1.5px dashed #f4f3ec88;color:var(--chalk);font:400 19px Kalam,cursive;width:100%;padding:6px 10px;text-align:left}
+.slot.voll{border-style:solid;border-color:transparent;background:#ffffff14}
+.pkt{width:100%;background:transparent;border:0;border-bottom:3px solid var(--chalk);color:var(--chalk);font:700 clamp(34px,9vw,54px)/1.2 Kalam,cursive;text-align:center;border-radius:0;padding:4px 0}
+.pkt::placeholder{color:#f4f3ec55}
+.sieg{color:var(--gold);font:700 18px Kalam,cursive;min-height:27px;text-align:center}
+.erst{background:#ffffff14;color:var(--chalk);width:100%}
+.erst[aria-pressed=true]{background:var(--gold);color:#241214}
+@media(max-width:560px){.tafel{border-width:9px;padding:12px 6px}.drei .teams{grid-template-columns:1fr}.drei .team{border-left:0;border-top:2px solid #f4f3ec66;padding-top:12px;grid-template-columns:1fr 1fr}.drei .team:first-child{border:0}.drei .team>b,.drei .team>.sieg,.drei .team>.erst{grid-column:1/-1}.drei .pkt{grid-column:1/-1}}
+.platz{list-style:none;margin:0;padding:0 10px;display:grid;gap:6px}
+.platz li{display:grid;grid-template-columns:44px 1fr;align-items:center;font:700 24px Kalam,cursive}
+.straf li{grid-template-columns:minmax(0,1fr) 96px;gap:14px}.straf .pkt{font-size:30px}.straf .slot:only-child{grid-column:1/-1}
+.leute{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.leute button{background:#fff;color:#241214}
+.leute button:disabled{background:#ffffff2b;color:#ffffffa8;cursor:default}
+.reihe{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.reihe input,#ziel,select{min-height:44px;border-radius:8px;border:1.5px solid #ffffff90;padding:6px 10px;background:#fff;color:#241214;color-scheme:light;font-size:16px}
+#ziel{width:88px}#neu{width:170px}
+.haupt{background:var(--gold);color:#241214;font-size:18px;padding-inline:24px}
+.still{background:transparent;color:inherit;text-decoration:underline;padding-inline:6px}
+#hinweis{flex-basis:100%;font-weight:600}#hinweis:empty{display:none}
+.fertig{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.fertig .haupt{flex:1;min-height:54px;font-size:20px}
+.ziele{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}#zielbox{display:flex;align-items:center;gap:8px}
+@media(max-width:560px){#arten{display:grid;grid-template-columns:1fr 1fr}#arten button{padding-inline:4px}.leute{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.leute button{padding-inline:2px;overflow-wrap:anywhere;font-size:15px}#eintragen h2{display:none}#eintragen{padding-top:4px}}
+#eintragen.aendern h2{display:block}
+@media(max-width:560px){header img{width:60px}header .wrap{padding-block:8px}header p{font-size:14px}.drei .pkt{font-size:28px}.drei .team{padding-bottom:4px;gap:4px 8px}.drei .sieg:empty{display:none}}
+#tor{max-width:460px}#mitglieder h3{margin-bottom:8px}#tor>div{display:grid;gap:14px}#tor>div[hidden]{display:none}#tor form{display:grid;gap:12px;margin-top:10px}#tor input{min-height:48px;border-radius:8px;border:1.5px solid var(--soft);background:var(--bg);padding:8px 12px;font-size:16px}
+.breit{width:100%;min-height:50px}#torhinweis{margin-top:14px;font-weight:600}header button{margin-left:auto;flex:0 1 auto;font-size:15px;padding-inline:10px}header a{color:inherit}[hidden]{display:none!important}
+.mit{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.mit span{flex:1 1 100%;overflow-wrap:anywhere}.mit small{display:block;color:var(--soft);font-size:14px}
+#netz{text-align:center;padding:6px 16px;font-size:14px;background:var(--gold);color:#241214}
+.flaeche{padding-block:26px 40px}
+.kopf{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 20px;justify-content:space-between}
+.spitze{background:var(--band);color:#fff;border-radius:10px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:end;margin-bottom:18px}
+.spitze strong{font:700 clamp(40px,10vw,64px)/1 "Barlow Condensed",sans-serif}
+.spitze span{font-size:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:14px;color:var(--soft);text-align:right;font-weight:600;padding:6px}
+td{padding:11px 6px;border-top:1px solid var(--line);text-align:right}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td:nth-child(2){font-weight:600}td.q{font-weight:700;color:var(--red)}
+tr.wenig{color:var(--soft)}
+.klein{color:var(--soft);font-size:14px;margin-top:10px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}
+.balken{grid-column:1/-1;height:12px;background:var(--tint);border-radius:3px}
+.balken i{display:block;height:100%;background:var(--band);border-radius:3px}
+:root[data-theme=dark] .balken i{background:#d2503f}
+.duo:first-child .balken i{background:var(--gold)}
+.zwei{display:grid;gap:34px}
+@media(min-width:760px){.zwei{grid-template-columns:1fr 1fr}}
+#wer{width:100%;margin:12px 0;border-color:var(--line)}
+.fakt{display:grid;grid-template-columns:1fr auto;gap:0 12px;border-top:1px solid var(--line);padding:12px 0;align-items:center}
+.fakt span{color:var(--soft);font-size:15px}.fakt b{font:700 26px "Barlow Condensed",sans-serif;grid-column:1}.fakt em{font-style:normal;grid-row:1/3;grid-column:2;text-align:right}
+.spiel{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.spiel small{color:var(--soft);font-size:14px;grid-column:1/-1}
+.spiel .z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;grid-column:1/-1}
+.spiel .g{font-weight:700;color:var(--red)}
+.spiel .akt{grid-column:1/-1;display:flex;gap:4px;margin-left:-6px}
+footer{background:var(--tint);padding-block:24px 40px}
+footer ul{margin:10px 0;padding-left:20px;display:grid;gap:6px;max-width:68ch}
+#toast{position:fixed;inset:auto 16px 16px;max-width:460px;margin:auto;background:#241214;color:#fff;border-radius:10px;padding:8px 10px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:9;box-shadow:0 6px 20px #0007}
+#toast[hidden]{display:none}#toast button{background:var(--gold);color:#241214}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="logo.webp" alt="Logo Stammtischverein Oberland"><div><h1>Jasstafel Oberland</h1><p><a href="../index.html">Stammtischverein Oberland</a></p></div><button id="konto" type="button" hidden>Konto</button></div></header>
+<nav hidden><div class="wrap" id="nav"><a href="#eintragen">Eintragen</a><a href="#rangliste">Rangliste</a><a href="#duos">Duos</a><a href="#spiele">Spiele</a></div></nav>
+<div id="netz" role="status" hidden>Noch nicht übertragen. Wird gesendet, sobald du Empfang hast.</div>
+<main>
+<div id="tor" class="wrap flaeche">
+<div data-tor="laden"><p role="status">Wird geladen …</p></div>
+<div data-tor="fehlt" hidden><h2>Noch nicht eingerichtet</h2><p>Die Zugangsdaten der Datenbank fehlen noch in config.js.</p></div>
+<div data-tor="login" hidden><h2>Anmelden</h2><p>Die Jasstafel ist nur für Mitglieder.</p>
+<button class="haupt breit" id="google" type="button">Mit Google anmelden</button>
+<form id="mail"><h3>Oder mit E-Mail</h3><label>E-Mail<input id="email" type="email" autocomplete="email" required></label><label>Passwort<input id="pass" type="password" autocomplete="current-password" minlength="6" required></label>
+<button class="breit" type="submit">Anmelden</button><div><button class="still" id="neuKonto" type="button">Neues Konto erstellen</button><button class="still" id="vergessen" type="button">Passwort vergessen</button></div></form></div>
+<div data-tor="anfrage" hidden><h2>Freischaltung anfragen</h2><p>Ein Admin muss dich einmal freischalten. Sag kurz, wer du bist.</p><form id="anfrage"><label>Dein Name<input id="meinName" maxlength="30" autocomplete="name" required></label><button class="haupt breit" type="submit">Anfrage senden</button></form><button class="still ab" type="button">Abmelden</button></div>
+<div data-tor="warten" hidden><h2>Anfrage gesendet</h2><p>Sobald dich ein Admin freischaltet, öffnet sich die Jasstafel hier von selbst.</p><button class="still ab" type="button">Abmelden</button></div>
+<p id="torhinweis" role="status"></p></div>
+<section id="eintragen"><div class="wrap">
+<h2 id="ftitel">Spiel eintragen</h2>
+<div class="seg" id="arten" style="margin-top:14px"></div>
+<div class="ziele"><div class="seg" id="zielwahl"></div><label id="zielbox"><span id="zieltext">Ziel</span><input id="ziel" inputmode="numeric" maxlength="5"></label></div>
+<div class="tafel" id="tafel"></div>
+<div class="leute" id="leute"></div>
+<button class="still" id="nochmal" type="button">Gleiche Spieler wie zuletzt</button>
+<div class="fertig"><button class="haupt" id="speichern" type="button">Spiel speichern</button><button class="still" id="leeren" type="button">Leeren</button><p id="hinweis" role="status"></p></div>
+<div class="reihe"><label>Datum<input id="datum" type="date"></label><label>Neuer Spieler<input id="neu" maxlength="20" autocomplete="off"></label><button id="dazu" type="button">Hinzufügen</button></div>
+</div></section>
+<section id="rangliste"><div class="wrap flaeche"><h2>Rangliste</h2><div class="kopf"><div class="seg" id="wertung"></div><div class="seg jahre"></div></div><div id="rang"></div></div></section>
+<section id="duos"><div class="wrap flaeche"><h2>Duos und Gegner</h2><div class="kopf"><div class="seg jahre"></div></div><div class="zwei"><div><h3>Beste Duos</h3><div id="duoliste"></div></div><div><h3>Spieler im Detail</h3><select id="wer" aria-label="Spieler auswählen"></select><div id="detail"></div></div></div></div></section>
+<section id="spiele"><div class="wrap flaeche"><h2>Alle Spiele</h2><div class="kopf"><div class="seg jahre"></div></div><div id="liste"></div></div></section>
+<section id="mitglieder"><div class="wrap flaeche"><h2>Mitglieder</h2><div id="anfragen"></div><div id="mitgliederliste"></div><button class="still ab" type="button">Abmelden</button></div></section>
+</main>
+<footer hidden><div class="wrap"><h3>So wird gezählt</h3><ul>
+<li>Von hinten: Wer am wenigsten Strafpunkte hat, gewinnt. Bei Gleichstand bekommen beide den Sieg.</li>
+<li>Beim Sackjass zählt die Reihenfolge, der Erste bekommt den Sieg.</li>
+<li>Die Rangliste geht nach Siegquote. Einen Platz gibt es ab 5 Spielen.</li>
+<li>Kreuzjass zu viert und zu sechst zählen gemeinsam.</li></ul></div></footer>
+<div id="toast" hidden><span></span><button type="button">Rückgängig</button></div>
+<script src="logik.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script type="module" src="speicher.js"></script>
+</body></html>
