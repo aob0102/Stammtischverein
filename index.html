@@ -1,66 +1,230 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stammtischverein Oberland</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+<meta charset="utf-8">
+<title>Stammtischverein Oberland</title>
+<meta name="claude:search" content="Website des Stammtischvereins Oberland aus Vorarlberg. Eine Seite mit Treffpunkt, Über uns, Jassen, Ruhmeshalle und Impressum. Kräftig umrandet wie ein Bieretikett: Logo auf einem Kronkorken, Bierdeckel auf kariertem Tischtuch, Jasskarten im Bier. Auch: Vereinsseite, Homepage.">
+<meta name="description" content="Stammtischverein Oberland aus Vorarlberg: jeden Donnerstag im Gasthaus Taube in Rankweil. Gäste sind willkommen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.webp">
+<style>
+@font-face{font-family:Londrina;src:url(schrift/londrina-solid-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Londrina;src:url(schrift/londrina-solid-latin-900-normal.woff2);font-weight:900;font-display:swap}
+@font-face{font-family:Vollkorn;src:url(schrift/vollkorn-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Vollkorn;src:url(schrift/vollkorn-latin-700-normal.woff2);font-weight:700;font-display:swap}
+:root{color-scheme:light;--rot:#780000;--hell:#c1272d;--tinte:#1c1012;--bier:#e9a53a;--holz:#c3ab8f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--tinte);font:18px/1.55 Vollkorn,Georgia,serif;font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:Londrina,Impact,sans-serif;font-weight:900;line-height:.98;margin:0;text-wrap:balance}
+h2{font-size:clamp(46px,8vw,92px)}h3{font-size:28px;line-height:1.05}
+p{margin:0;max-width:56ch}img,svg{max-width:100%;display:block}ul{list-style:none;margin:0;padding:0}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:4px solid #2b6cb0;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(20px,4vw)}
+.offen{background:#ffe27a;color:var(--tinte);padding:1px 8px;font:700 16px/1.6 Vollkorn,serif;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(16px,4vw,44px);padding:6px 12px;border-bottom:5px solid var(--tinte);font:400 clamp(18px,2.4vw,23px) Londrina,sans-serif}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline;text-decoration-thickness:3px}
+
+/* Wirtshausschild: Strahlen wie im Logo, Logo auf dem Kronkorken */
+#start{background:repeating-conic-gradient(from 0deg at 50% 54%,#780000 0 6deg,#960d12 6deg 12deg);color:#fff;text-align:center;padding:clamp(14px,2vw,26px) 16px 44px;border-bottom:5px solid var(--tinte);overflow:hidden}
+h1 b{display:block;font-size:clamp(112px,25vw,300px);line-height:.8;font-weight:900;padding-top:.06em}
+.kork{position:relative;width:min(86vw,500px);margin:clamp(-34px,-2.4vw,-12px) auto 0}
+.kork img{position:absolute;left:12.5%;top:18%;width:75%;height:auto}
+.band2{position:relative;display:inline-block;background:#fff;color:var(--hell);border:4px solid var(--tinte);padding:8px 22px;font:900 clamp(25px,4.6vw,52px)/1.05 Londrina,sans-serif}
+h1{isolation:isolate}
+.band2::before,.band2::after{content:"";position:absolute;z-index:-1;top:12px;bottom:-16px;width:46px;background:var(--holz);border:4px solid var(--tinte)}
+.band2::before{right:calc(100% - 18px);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,16px 50%)}
+.band2::after{left:calc(100% - 18px);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}
+h1 .band2{margin:-46px 26px 0}
+#start p{margin:34px auto 0;font-size:clamp(19px,2vw,23px);max-width:44ch}
+
+/* Tischtuch und Bierdeckel */
+#treffpunkt{background:linear-gradient(90deg,#c1272d88 50%,#0000 50%) 0 0/56px 56px,linear-gradient(#c1272d88 50%,#0000 50%) 0 0/56px 56px,#fff;padding-block:clamp(40px,6vw,76px)}
+.deckel{display:flex;flex-wrap:wrap;justify-content:center;gap:22px clamp(14px,3vw,44px);margin:0}
+.deckel>div{width:min(100%,300px);aspect-ratio:1;border-radius:50%;background:#fff;border:5px solid var(--tinte);box-shadow:inset 0 0 0 9px #fff,inset 0 0 0 13px var(--hell);display:grid;align-content:center;justify-items:center;text-align:center;padding:38px;transform:rotate(-5deg)}
+.deckel>div:nth-child(2){transform:translateY(16px) rotate(4deg);background:var(--bier);box-shadow:inset 0 0 0 9px var(--bier),inset 0 0 0 13px var(--tinte)}
+.deckel>div:nth-child(3){transform:rotate(-2deg)}
+.deckel dt{font:400 24px Londrina,sans-serif}.deckel dd{margin:0;font:900 38px/.98 Londrina,sans-serif;text-wrap:balance}
+.deckel small{display:block;font:400 17px/1.4 Vollkorn,serif;margin-top:12px}
+
+/* Schaum über dem Bier */
+#ueber-uns{padding-block:clamp(56px,8vw,110px) clamp(36px,5vw,70px)}
+#ueber-uns .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:36px clamp(28px,5vw,70px);align-items:end}
+#ueber-uns h2{grid-column:1/-1;color:var(--hell)}
+#ueber-uns .wrap>div:not(.foto){display:grid;gap:16px;align-self:start;font-size:21px}
+.foto{width:100%;aspect-ratio:4/3;object-fit:cover;border:5px solid var(--tinte);outline:16px solid var(--rot);box-shadow:0 0 0 21px var(--tinte);margin:21px 0}
+div.foto{background:#fff;display:grid;place-content:center;justify-items:center;text-align:center;gap:8px;padding:16px}
+.schaum{display:block;width:100%;height:clamp(60px,9vw,120px);background:var(--bier)}
+#jassen{background:var(--bier);padding-block:20px clamp(56px,8vw,100px);border-bottom:5px solid var(--tinte)}
+#jassen .wrap{display:grid;justify-items:center;text-align:center;gap:18px}
+#jassen p{font-size:20px}
+.karten{display:flex;justify-content:center;margin:26px 0 30px}
+.karten li{width:236px;aspect-ratio:5/8;background:#fff;border:5px solid var(--tinte);border-radius:14px;padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;margin-inline:-9px}
+.karten svg{width:35%}.karten .um{transform:rotate(180deg)}
+.karten li:nth-child(1){transform:rotate(-9deg) translateY(20px)}.karten li:nth-child(2){transform:rotate(-3deg)}.karten li:nth-child(3){transform:rotate(3deg)}.karten li:nth-child(4){transform:rotate(9deg) translateY(20px)}
+.karten h3{font-size:36px}#jassen .karten p{font-size:17px;line-height:1.3;margin-top:4px}
+.knopf{display:inline-flex;align-items:center;min-height:60px;padding:8px 42px;background:var(--tinte);color:#fff;font:400 30px Londrina,sans-serif;text-decoration:none;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%,18px 50%)}
+.knopf:hover{background:var(--rot)}
+
+#ruhmeshalle{background:repeating-conic-gradient(from 0deg at 50% 100%,#780000 0 5deg,#8b080c 5deg 10deg);color:#fff;text-align:center;padding-block:clamp(56px,8vw,100px);border-bottom:5px solid var(--tinte)}
+#ruhmText{margin:14px auto 0;font-size:20px}
+.regal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.regal li{position:relative;z-index:0;display:grid;justify-items:center;align-content:start;gap:14px}
+.regal li>svg{width:min(100%,320px);filter:drop-shadow(0 0 0 #fff)}
+.regal h3{font-size:36px}.regal .platte{font-size:26px;overflow-wrap:anywhere;max-width:calc(100% - 64px);min-width:150px}
+.platte small{display:block;font:400 17px Vollkorn,serif;color:var(--tinte)}
+.frueher{margin-top:52px;text-align:left}
+.frueher li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 20px;padding:16px 0;border-top:3px solid #fff}
+.frueher b{grid-column:1/-1;font:900 32px Londrina,sans-serif}.frueher small{display:block;font-size:15px}
+
+#impressum{padding-block:clamp(48px,7vw,84px)}
+#impressum h2{font-size:clamp(38px,5vw,56px)}
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,5vw,70px);margin-top:24px;border-top:5px solid var(--tinte);padding-top:26px}
+.imp dl{margin:0;display:grid;gap:10px;align-content:start}.imp dl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.imp dt{font-weight:700}.imp dd{margin:0;overflow-wrap:anywhere}
+.klein{display:grid;gap:18px;font-size:16px}.klein h3{font-size:24px;margin-bottom:4px}
+footer{border-top:28px solid;border-image:repeating-linear-gradient(90deg,#c1272d 0 28px,#fff 28px 56px) 28;padding:18px 0 24px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:space-between;align-items:center;font:400 21px Londrina,sans-serif}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:940px){.karten{display:grid;grid-template-columns:repeat(2,minmax(0,210px));gap:14px;margin-block:16px 22px}.karten li{width:auto;margin:0;padding:12px 8px}.karten li:nth-child(n){transform:rotate(-2deg)}.karten li:nth-child(even){transform:rotate(2deg)}.karten h3{font-size:clamp(25px,7vw,34px)}#jassen .karten p{font-size:16px}}
+@media(max-width:700px){#ueber-uns .wrap,.imp,.frueher li{grid-template-columns:minmax(0,1fr)}.regal{grid-template-columns:minmax(0,1fr);gap:46px}.regal li>svg{width:250px}.deckel{gap:0}.deckel>div{width:min(72vw,262px);padding:26px;margin-bottom:-26px}.deckel>div:last-child{margin-bottom:0}.deckel dd{font-size:34px}.deckel>div:nth-child(odd){margin-right:auto}.deckel>div:nth-child(2){margin-left:auto}.foto{margin:21px;width:calc(100% - 42px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="eichel" stroke="#1c1012" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 26V8" fill="none"/><path d="M28 48h44c2 26-10 40-22 48-12-8-24-22-22-48z" fill="#e9a53a"/><path d="M37 60c0 10 3 17 7 22" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 50c-2-34 62-34 60 0-20 6-40 6-60 0z" fill="#3f6b2c"/><path d="M34 38l6 6M48 34l6 6M62 36l5 6" fill="none" stroke-width="3"/></g>
+<g id="laub" stroke="#1c1012" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 74c0 10-4 16-12 20" fill="none"/><path d="M50 6c10 16 36 24 36 46 0 18-22 28-36 14-14 14-36 4-36-14C14 30 40 22 50 6z" fill="#3f6b2c"/><path d="M50 26v40M50 46l14-10M50 56L34 44" fill="none" stroke-width="3"/></g>
+<g id="herz" stroke="#1c1012" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 92C10 62 6 44 10 30 16 8 42 8 50 28 58 8 84 8 90 30c4 14 0 32-40 62z" fill="#c1272d"/><path d="M22 40c-1-10 4-15 10-16" fill="none" stroke="#fff" stroke-width="4"/></g>
+<g id="schelle" stroke="#1c1012" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 18V6" fill="none"/><circle cx="50" cy="54" r="36" fill="#e9a53a"/><path d="M15 46c22 8 48 8 70 0v14c-22 8-48 8-70 0z" fill="#c1272d"/><path d="M50 72v16" fill="none"/><circle cx="50" cy="71" r="4" fill="#1c1012"/></g>
+</defs></svg>
+<nav aria-label="Hauptmenü"><a href="#treffpunkt">Vorbeikommen</a><a href="#ueber-uns">Über uns</a><a data-jass href="jass/">Jasstafel</a><a href="#ruhmeshalle">Ruhmeshalle</a></nav>
 
-  <header>
-    <img src="images/Stammtisch Verein Oberland-01.png" alt="Logo Stammtischverein Oberland" class="logo">
-    <h1>Stammtischverein Oberland</h1>
-
-    <nav>
-      <div class="menu-toggle" id="menu-toggle">☰</div>
-      <ul id="nav-links">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#ueber-uns">Über uns</a></li>
-        <li><a href="#termine">Termine</a></li>
-        <li><a href="#kontakt">Kontakt</a></li>
-        <li><a href="jass/">Jasstafel</a></li>
-        <li><a href="beitraege.html">Beiträge</a></li>
-        <li><a href="anmeldung.html">Anmeldung</a></li>
-        <li><a href="impressum.html">Impressum</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <section id="home" class="hero">
-    <h2>Zeawas beim Stammtischverein Oberland!</h2>
-    <p>Gesellige Jasspartien, lebhafte Gespräche und kühle Bier – das sind wir, der Stammtischverein Oberland aus Vorarlberg!</p>
-  </section>
-
-  <section id="ueber-uns">
-    <h2>Über uns</h2>
-    <p>Seit <strong>2024</strong> pflegen wir die Tradition des Stammtischs in geselliger Runde. 
-      Bei uns geht's um Freundschaft, Zusammenhalt und a gscheite Gaudi.</p>
-  </section>
-
-<section id="termine">
-    <h2>Nächste Termine</h2>
-    <ul>
-      <li><strong>Jeden Donnerstag</strong> – Monatlicher Stammtisch im <em>Gasthaus Taube in Rankweil</em></li>
-      <li><strong>[Datum]</strong> – Vereinsausflug nach <em>Sibratsgefäll</em></li>
-      <li><strong>06.02.2026</strong> – Jahreshauptversammlung</li>
-    </ul>
-    <p style="text-align: center; margin-top: 20px;">
-      <a href="anmeldung.html" style="background-color: #780000; color: white; padding: 12px 30px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block;">Jetzt zum Stammtisch anmelden</a>
-    </p>
+<main>
+<section id="start">
+  <h1><b>Zeawas</b>
+    <span class="kork" style="display:block"><svg viewBox="0 0 400 400" aria-hidden="true"><path d="M173.0 21.0Q200.0 -13.0 227.0 21.0Q262.8 -3.6 278.5 36.9Q320.0 24.0 323.1 67.3Q366.5 67.2 356.8 109.5Q398.3 122.2 376.5 159.7Q412.4 184.1 380.5 213.5Q407.7 247.4 368.5 266.1Q384.5 306.5 341.5 312.9Q344.9 356.2 302.0 349.5Q292.4 391.9 253.4 373.0Q231.7 410.6 200.0 381.0Q168.3 410.6 146.6 373.0Q107.6 391.9 98.0 349.5Q55.1 356.2 58.5 312.9Q15.5 306.5 31.5 266.1Q-7.7 247.4 19.5 213.5Q-12.4 184.1 23.5 159.7Q1.7 122.2 43.2 109.5Q33.5 67.2 76.9 67.3Q80.0 24.0 121.5 36.9Q137.2 -3.6 173.0 21.0z" fill="#c3ab8f" stroke="#1c1012" stroke-width="5"/><circle cx="200" cy="200" r="170" fill="#fff" stroke="#1c1012" stroke-width="5"/></svg><img src="logo.webp" width="960" height="813" alt=""></span>
+    <span class="band2">beim Stammtischverein Oberland!</span></h1>
+  <p>Gesellige Jasspartien, lebhafte Gespräche und kühles Bier. Wir treffen uns jeden Donnerstag in Rankweil, und Gäste sind willkommen.</p>
 </section>
 
-  <section id="kontakt">
-    <h2>Kontakt</h2>
-    <p>Ihr erreicht uns jederzeit unter:</p>
-    <p><strong>E-Mail:</strong> <a href="mailto:info@stammtischoberland.at">info@stammtischoberland.at</a></p>
-    <p><strong>Telefon:</strong> [Telefonnummer]</p>
-  </section>
+<section id="treffpunkt" aria-label="Vorbeikommen"><div class="wrap">
+  <dl class="deckel">
+    <div><dt>Wann</dt><dd>Jeden Donnerstag<small data-feld="uhrzeit" data-offen="Uhrzeit noch offen"></small></dd></div>
+    <div><dt>Wo</dt><dd>Gasthaus Taube<small><a href="https://www.google.com/maps/search/?api=1&amp;query=Gasthaus+Taube+Rankweil">Rankweil, auf der Karte zeigen</a></small></dd></div>
+    <div data-block="email" data-bleibt><dt>Fragen?</dt><dd>Meld dich bei uns<small data-feld="email" data-bleibt data-offen="Vereins-E-Mail folgt"></small></dd></div>
+  </dl>
+</div></section>
 
-  <footer>
-    <small>&copy; 2024 Stammtischverein Oberland – <a href="impressum.html">Impressum</a></small>
-  </footer>
+<section id="ueber-uns"><div class="wrap" id="ueber">
+  <h2>Freundschaft, Zusammenhalt und a gscheite Gaudi</h2>
+  <div>
+    <p>Seit 2024 pflegen wir in Vorarlberg die Tradition des Stammtischs in geselliger Runde.</p>
+    <p>Du willst uns kennenlernen? Komm an einem Donnerstag in der Taube vorbei.</p>
+  </div>
+  <div class="foto" id="foto"><span class="offen">Foto noch offen</span><span>Hier kommt euer Gruppenfoto hin.</span></div>
+</div></section>
 
+<svg class="schaum" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M-10-10V40C20 84 90 84 112 46c20 64 128 66 150 6 22 40 92 38 108-6 14 84 150 88 168 10 24 36 84 34 104-8 20 56 118 58 140 2 18 74 142 76 160 0 24 34 78 32 98-4 24 52 140 50 170-8V-10z" fill="#fff" stroke="#1c1012" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+<section id="jassen"><div class="wrap">
+  <h2>Bei uns wird gejasst</h2>
+  <ul class="karten">
+    <li><svg class="" viewBox="0 0 100 100" aria-hidden="true"><use href="#eichel"/></svg><div><h3>Kreuzjass</h3><p>auf 1000,<br>meistens</p></div><svg class="um" viewBox="0 0 100 100" aria-hidden="true"><use href="#eichel"/></svg></li>
+    <li><svg class="" viewBox="0 0 100 100" aria-hidden="true"><use href="#herz"/></svg><div><h3>Kreuzjass</h3><p>auf 500,<br>wenn’s schnell geht</p></div><svg class="um" viewBox="0 0 100 100" aria-hidden="true"><use href="#herz"/></svg></li>
+    <li><svg class="" viewBox="0 0 100 100" aria-hidden="true"><use href="#schelle"/></svg><div><h3>Sackjass</h3><p>ab und zu</p></div><svg class="um" viewBox="0 0 100 100" aria-hidden="true"><use href="#schelle"/></svg></li>
+    <li><svg class="" viewBox="0 0 100 100" aria-hidden="true"><use href="#laub"/></svg><div><h3>Von hinten</h3><p>Wer am wenigsten hat, gewinnt</p></div><svg class="um" viewBox="0 0 100 100" aria-hidden="true"><use href="#laub"/></svg></li>
+  </ul>
+  <p>Auf der Jasstafel tragen die Mitglieder ihre Spiele ein und sehen Tabelle, Teams und Siegesserien.</p>
+  <a class="knopf" data-jass href="jass/">Zur Jasstafel</a>
+</div></section>
+
+<section id="ruhmeshalle"><div class="wrap">
+  <h2>Ruhmeshalle</h2>
+  <p id="ruhmText">Hier stehen einmal unsere Sieger. Die ersten Plätze sind noch frei.</p>
+  <ul class="regal">
+    <li><svg viewBox="-40 -2 280 202" aria-hidden="true"><g stroke="#1c1012" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><g fill="#3f6b2c"><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(28 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(50 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(72 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(94 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(116 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(138 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(160 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-28 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-50 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-72 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-94 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-116 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-138 100 100)"/><path d="M100 14c14 10 14 28 0 38-14-10-14-28 0-38z" transform="rotate(-160 100 100)"/></g><path d="M54 128 44 72l30 22 26-42 26 42 30-22-10 56z" fill="#e9a53a"/><path d="M100 52l26 42 30-22-10 56h-26z" fill="#c77f1c" stroke="none"/><path d="M54 128 44 72l30 22 26-42 26 42 30-22-10 56z" fill="none"/><path d="M52 128h96v18H52z" fill="#c1272d"/><path d="M66 137h.1M83 137h.1M100 137h.1M117 137h.1M134 137h.1" stroke="#fff" stroke-width="7"/></g></svg><h3>Jahresmeister</h3><div class="band2 platte" data-titel="jahresmeister">Noch frei</div></li>
+    <li><svg viewBox="-40 -2 280 202" aria-hidden="true"><g stroke="#1c1012" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M54 38C6 30 14 100 76 102M146 38c48-8 40 62-22 64" fill="none" stroke-width="18"/><path d="M54 38C6 30 14 100 76 102M146 38c48-8 40 62-22 64" fill="none" stroke="#e9a53a" stroke-width="9"/><path d="M50 22h100c0 60-14 98-42 104v28H92v-28C64 120 50 82 50 22z" fill="#e9a53a"/><path d="M118 24h30c0 58-14 94-40 100 8-30 12-60 10-100z" fill="#c77f1c" stroke="none"/><path d="M50 22h100c0 60-14 98-42 104v28H92v-28C64 120 50 82 50 22z" fill="none"/><path d="M44 10h112v16H44z" fill="#fff"/><path d="M66 40c2 30 8 48 18 62" fill="none" stroke="#fff"/><path d="M64 152h72l10 20H54z" fill="#e9a53a"/><path d="M44 172h112v26H44z" fill="#c3ab8f"/></g></svg><h3>Wanderpokal</h3><div class="band2 platte" data-titel="wanderpokal">Noch frei</div></li>
+    <li><svg viewBox="-40 -2 280 202" aria-hidden="true"><g stroke="#1c1012" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-26 100 240)"><rect x="60" y="22" width="80" height="128" rx="7" fill="#fff"/><svg x="74" y="34" width="52" height="52" viewBox="0 0 100 100"><use href="#laub"/></svg></g><g transform="rotate(26 100 240)"><rect x="60" y="22" width="80" height="128" rx="7" fill="#fff"/><svg x="74" y="34" width="52" height="52" viewBox="0 0 100 100"><use href="#schelle"/></svg></g><g transform="rotate(0 100 240)"><rect x="60" y="22" width="80" height="128" rx="7" fill="#fff"/><svg x="74" y="34" width="52" height="52" viewBox="0 0 100 100"><use href="#herz"/></svg></g><path d="M-8 128c70-30 146-30 216 0l-10 52c-60-24-136-24-196 0z" fill="#c1272d"/><path d="M14 142c56-20 116-20 172 0M20 162c54-18 106-18 160 0" fill="none" stroke="#fff" stroke-width="3"/></g></svg><h3>Vereinsturnier</h3><div class="band2 platte" data-titel="vereinsturnier">Noch frei</div></li>
+  </ul>
+  <ul class="frueher" id="frueher" hidden></ul>
+</div></section>
+
+<section id="impressum"><div class="wrap">
+  <h2>Impressum</h2>
+  <div class="imp">
+    <dl>
+      <div><dt>Verein</dt><dd>Stammtischverein Oberland</dd></div>
+      <div data-block="obmann"><dt>Obmann</dt><dd data-feld="obmann" data-offen="Name noch offen"></dd></div>
+      <div data-block="adresse"><dt>Adresse</dt><dd data-feld="adresse" data-offen="Anschrift noch offen"></dd></div>
+      <div data-block="zvr"><dt>ZVR-Zahl</dt><dd data-feld="zvr" data-offen="Nummer noch offen"></dd></div>
+      <div data-block="email" data-bleibt><dt>E-Mail</dt><dd data-feld="email" data-bleibt data-offen="Vereins-E-Mail folgt"></dd></div>
+    </dl>
+    <div class="klein">
+      <div><h3>Haftung</h3><p>Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für Richtigkeit, Vollständigkeit und Aktualität übernehmen wir keine Gewähr. Für die Inhalte verlinkter Seiten ist stets der jeweilige Anbieter verantwortlich.</p></div>
+      <div><h3>Urheberrecht</h3><p>Alle Inhalte dieser Seite sind urheberrechtlich geschützt. Eine Verwendung bedarf der ausdrücklichen Zustimmung des Vereins.</p></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© Stammtischverein Oberland</span><a href="#impressum">Impressum</a></div></footer>
+
+<script src="verein.js"></script>
+<script>
+{
+  const V = window.VEREIN, alle = s => document.querySelectorAll(s);
+  for (const e of alle('[data-feld]')) {
+    const k = e.dataset.feld, w = V[k];
+    if (w && k === 'email') {
+      const a = document.createElement('a');
+      a.href = 'mailto:' + w;
+      a.textContent = w;
+      e.append(a);
+    } else if (w) e.textContent = w;
+    else if (V.vorschau || 'bleibt' in e.dataset) {
+      const s = document.createElement('span');
+      if (V.vorschau) s.className = 'offen';
+      s.textContent = e.dataset.offen;
+      e.append(s);
+    } else e.hidden = true;
+  }
+  if (!V.vorschau) for (const b of alle('[data-block]')) b.hidden = !V[b.dataset.block] && !('bleibt' in b.dataset);
+  // Ruhmeshalle: auf den Schildern der jeweils neueste Sieger, darunter alle Jahre
+  const R = V.ruhmeshalle, titel = { jahresmeister: 'Jahresmeister', wanderpokal: 'Wanderpokal', vereinsturnier: 'Vereinsturnier' };
+  const neu = (art, text) => Object.assign(document.createElement(art), { textContent: text });
+  for (const e of alle('[data-titel]')) {
+    const j = R.find(z => z[e.dataset.titel]);
+    if (j) e.replaceChildren(j[e.dataset.titel], neu('small', j.jahr));
+  }
+  if (R.length) document.getElementById('ruhmText').textContent = 'Unsere Sieger, Jahr für Jahr.';
+  if (R.length > 1) {
+    const liste = document.getElementById('frueher');
+    liste.hidden = false;
+    for (const z of R) {
+      const zeile = neu('li', '');
+      zeile.append(neu('b', z.jahr));
+      for (const k in titel) if (z[k]) {
+        const d = neu('div', z[k]);
+        d.prepend(neu('small', titel[k]));
+        zeile.append(d);
+      }
+      liste.append(zeile);
+    }
+  }
+  const f = document.getElementById('foto');
+  if (V.foto) {
+    const i = new Image();
+    i.src = V.foto; i.alt = 'Gruppenfoto des Stammtischvereins Oberland'; i.className = 'foto';
+    f.replaceWith(i);
+  } else if (!V.vorschau) {
+    f.hidden = true;
+    document.getElementById('ueber').style.gridTemplateColumns = 'minmax(0,1fr)';
+  }
+  // In der Vorschau liegt die Jasstafel nicht daneben, also zur echten verlinken
+  if (V.vorschau) for (const a of alle('[data-jass]')) a.href = 'https://aob0102.github.io/Stammtischverein/jass/';
+}
+</script>
 </body>
 </html>
